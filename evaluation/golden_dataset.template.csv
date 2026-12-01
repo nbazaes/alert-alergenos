@@ -1,0 +1,6 @@
+case_id,product_name,image_path,user_profile,strict_traces,reference_text,expected_allergens,expected_traces,expected_verdict
+ENV-01,Galletas de soda clásicas,evaluation/images/env01.jpg,gluten|leche,false,"Ingredientes: Harina de trigo fortificada, grasa vegetal, sal, extracto de malta, levadura. Puede contener trazas de leche y soya.",gluten,leche|soya,NO_APTO
+ENV-02,Crema de café en polvo no láctea,evaluation/images/env02.jpg,leche,false,"Ingredientes: Jarabe de glucosa, aceite vegetal hidrogenado, caseinato de sodio, fosfato dipotásico.",leche,,NO_APTO
+ENV-03,Chips de maíz horneados,evaluation/images/env03.jpg,gluten|mani,false,"Ingredientes: Maíz amarillo, aceite de maravilla, sal de mar. Libre de gluten. Puede contener trazas de maní.",,mani,PRECAUCION_TRAZAS
+ENV-04,Compota de manzana natural,evaluation/images/env04.jpg,gluten|leche|huevo|mani,false,"Ingredientes: Puré de manzana 99%, vitamina C. Libre de gluten. Sin lactosa.",,,APTO
+ENV-05,Queso madurado artesanal,evaluation/images/env05.jpg,huevo,false,"Ingredientes: Leche pasteurizada de vaca, sal, cuajo, conservante lisozima (E1105).",leche|huevo,,NO_APTO
