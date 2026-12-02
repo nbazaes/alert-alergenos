@@ -1,3 +1,4 @@
+import uuid
 import cv2
 import numpy as np
 from fastapi.testclient import TestClient
@@ -26,7 +27,7 @@ def test_full_api_flow(monkeypatch, tmp_path):
         assert r_health.json()["status"] == "ok"
 
         # 2) Registro seudonimizado
-        alias = f"tester_{tmp_path.name[:12]}"
+        alias = f"tester_{uuid.uuid4().hex[:8]}"
         r_reg = client.post("/api/auth/register", json={"alias": alias, "password": "secretpassword"})
         assert r_reg.status_code == 201
         token = r_reg.json()["access_token"]

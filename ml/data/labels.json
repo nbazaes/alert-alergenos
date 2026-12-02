@@ -1,0 +1,33 @@
+{
+  "taxonomy_version": "1.0.0",
+  "labels": [
+    "direct:gluten",
+    "direct:leche",
+    "direct:huevo",
+    "direct:mani",
+    "direct:frutos_secos",
+    "direct:soya",
+    "direct:pescado",
+    "direct:crustaceos",
+    "direct:moluscos",
+    "direct:sulfitos",
+    "direct:sesamo",
+    "direct:mostaza",
+    "direct:apio",
+    "direct:lupino",
+    "trace:gluten",
+    "trace:leche",
+    "trace:huevo",
+    "trace:mani",
+    "trace:frutos_secos",
+    "trace:soya",
+    "trace:pescado",
+    "trace:crustaceos",
+    "trace:moluscos",
+    "trace:sulfitos",
+    "trace:sesamo",
+    "trace:mostaza",
+    "trace:apio",
+    "trace:lupino"
+  ]
+}

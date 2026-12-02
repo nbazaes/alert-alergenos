@@ -1,8 +1,11 @@
+from pathlib import Path
 from google import genai
 from google.genai import types
 
 from ..config import Settings
 from ..schemas import LLMExtractionOutput, LLMFinding, LLMNegation
+from .beto_classifier import classify_with_beto_onnx, is_beto_available
+from .local_ocr import extract_text_local_ocr
 from .prompts import build_allergen_extraction_prompt
 from .taxonomy_matcher import analyze_text_with_taxonomy
 
@@ -36,12 +39,17 @@ def run_ai_extraction(
     """
     Ejecuta el motor de IA configurado:
     - 'gemini': Gemini Flash con Structured Outputs (JSON estricto).
+    - 'hybrid': Cascada Nivel 2 (Tesseract local + BETO ONNX + Taxonomía MINSAL).
+                Solo llama a Gemini Flash si la confianza OCR local es baja o falta el modelo ONNX.
     - 'demo': Modo respaldo determinista offline (para pruebas o Plan B en defensa).
     """
     mode = (settings.ai_engine_mode or "gemini").strip().lower()
 
     if mode == "demo":
         return _run_demo_extraction(filename_hint), "demo-offline-taxonomy"
+
+    if mode == "hybrid":
+        return _run_hybrid_cascade(enhanced_jpeg_bytes, settings)
 
     if mode == "gemini":
         if not settings.gemini_api_key or settings.gemini_api_key.startswith("tu_api_key"):
@@ -51,7 +59,45 @@ def run_ai_extraction(
             )
         return _run_gemini_extraction(enhanced_jpeg_bytes, settings), settings.gemini_model
 
-    raise RuntimeError(f"AI_ENGINE_MODE no soportado: {mode}. Usa 'gemini' o 'demo'.")
+    raise RuntimeError(f"AI_ENGINE_MODE no soportado: {mode}. Usa 'gemini', 'hybrid' o 'demo'.")
+
+
+def _run_hybrid_cascade(
+    enhanced_jpeg_bytes: bytes,
+    settings: Settings,
+) -> tuple[LLMExtractionOutput, str]:
+    """
+    Cascada inteligente para minimizar llamadas a Gemini:
+    1. Intenta OCR local (Tesseract) + BETO ONNX en CPU.
+    2. Si OCR alcanza confianza >= local_ocr_min_confidence y texto >= 20 caracteres,
+       responde 100% local (0 llamadas a Gemini).
+    3. En caso contrario (foto curva/reflejo o modelo ONNX ausente), escala a Gemini Flash.
+    """
+    beto_dir = Path(settings.beto_model_dir)
+    if is_beto_available(beto_dir):
+        ocr = extract_text_local_ocr(enhanced_jpeg_bytes)
+        if (
+            ocr.available
+            and ocr.confidence >= settings.local_ocr_min_confidence
+            and len(ocr.text.strip()) >= 20
+        ):
+            try:
+                beto_out = classify_with_beto_onnx(
+                    raw_text=ocr.text,
+                    ocr_confidence=ocr.confidence,
+                    model_dir=beto_dir,
+                )
+                return beto_out, "beto-onnx-local"
+            except Exception:
+                # Si falla inferencia local por cualquier motivo, escalar con seguridad a Gemini
+                pass
+
+    if not settings.gemini_api_key or settings.gemini_api_key.startswith("tu_api_key"):
+        raise RuntimeError(
+            "Cascada híbrida requirió fallback a Gemini (confianza OCR local insuficiente o falta "
+            "ml/artifacts/beto_allergens/model.onnx), pero GEMINI_API_KEY no está configurada."
+        )
+    return _run_gemini_extraction(enhanced_jpeg_bytes, settings), f"{settings.gemini_model} (fallback)"
 
 
 def _run_gemini_extraction(

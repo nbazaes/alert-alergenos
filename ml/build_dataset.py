@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""
+Generador de dataset multi-etiqueta (28 salidas: 14 directos/ocultos + 14 trazas)
+para entrenar BETO (dccuchile/bert-base-spanish-wwm-cased) en AllerScan AI.
+
+Combina:
+  1. Taxonomía curada MINSAL (14 alérgenos + derivados químicos ocultos + negaciones + trazas).
+  2. Variaciones realistas de etiquetas de supermercados chilenos (con ruido OCR opcional).
+  3. Opcional: extracción desde la BD SQLite local (`scans`) para aprendizaje continuo MLOps.
+
+Salida:
+  - ml/data/train.jsonl
+  - ml/data/val.jsonl
+  - ml/data/labels.json
+"""
+
+import argparse
+import json
+import random
+import sqlite3
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+TAXONOMY_PATH = ROOT_DIR / "backend" / "app" / "data" / "taxonomy_minsal_v1.json"
+OUT_DIR = ROOT_DIR / "ml" / "data"
+
+BASE_NEUTRAL_INGREDIENTS = [
+    "agua purificada",
+    "azúcar",
+    "sal de mar",
+    "aceite de maravilla",
+    "aceite de canola",
+    "harina de arroz",
+    "almidón de maíz",
+    "almidón modificado de maíz",
+    "almidón de papa",
+    "maíz molido",
+    "pulpa de manzana",
+    "pulpa de pera",
+    "jugo de limón",
+    "ácido cítrico",
+    "ácido ascórbico (vitamina C)",
+    "cacao en polvo",
+    "vainilla natural",
+    "canela molida",
+    "bicarbonato de sodio",
+    "goma xantana",
+    "zanahoria deshidratada",
+    "cebolla en polvo",
+    "ajo en polvo",
+    "tomate concentrado",
+    "arroz integral inflado",
+    "miel de abeja",
+    "jarabe de glucosa",
+    "aceite de oliva extra virgen",
+    "garbanzos cocidos",
+    "papas seleccionadas",
+]
+
+TRACE_TEMPLATES = [
+    "Puede contener trazas de {items}.",
+    "Elaborado en líneas que también procesan {items}.",
+    "Fabricado en equipos que procesan {items}.",
+    "Puede contener {items}.",
+    "Contiene trazas de {items}.",
+]
+
+NEGATION_TEMPLATES = [
+    "Libre de {item}.",
+    "Sin {item}.",
+    "No contiene {item}.",
+    "0% {item}.",
+]
+
+HEADERS = [
+    "Ingredientes: ",
+    "INGREDIENTES: ",
+    "Composición: ",
+    "",
+]
+
+
+def load_taxonomy() -> dict:
+    return json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
+
+
+def build_label_list(taxonomy: dict) -> list[str]:
+    codes = [a["code"] for a in taxonomy["allergens"]]
+    return [f"direct:{c}" for c in codes] + [f"trace:{c}" for c in codes]
+
+
+def inject_ocr_noise(text: str, rng: random.Random) -> str:
+    """Simula ruido leve de OCR real (pérdida de tildes, espacios dobles, mayúsculas)."""
+    if rng.random() < 0.35:
+        replacements = str.maketrans("áéíóúÁÉÍÓÚ", "aeiouAEIOU")
+        text = text.translate(replacements)
+    if rng.random() < 0.2:
+        text = text.replace(", ", " , ")
+    if rng.random() < 0.15:
+        text = text.upper()
+    return text
+
+
+def generate_synthetic_examples(taxonomy: dict, num_samples: int, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    allergens = taxonomy["allergens"]
+    label_list = build_label_list(taxonomy)
+    label_to_idx = {lbl: i for i, lbl in enumerate(label_list)}
+
+    samples: list[dict] = []
+
+    for _ in range(num_samples):
+        # Elegir ingredientes base neutros
+        ingredients = rng.sample(BASE_NEUTRAL_INGREDIENTS, k=rng.randint(3, 7))
+        direct_codes: set[str] = set()
+        trace_codes: set[str] = set()
+        negated_phrases: list[str] = []
+
+        # 0 a 3 alérgenos directos o derivados ocultos
+        n_direct = rng.choices([0, 1, 2, 3], weights=[0.25, 0.42, 0.23, 0.10])[0]
+        chosen_direct = rng.sample(allergens, k=n_direct)
+
+        for al in chosen_direct:
+            code = al["code"]
+            direct_codes.add(code)
+            # 55% derivado oculto (para forzar al Transformer a aprender derivados químicos!)
+            if al.get("hidden_derivatives") and rng.random() < 0.55:
+                term = rng.choice(al["hidden_derivatives"])["term"]
+            else:
+                term = rng.choice(al["direct_terms"])
+            ingredients.append(term)
+
+        rng.shuffle(ingredients)
+        text = rng.choice(HEADERS) + ", ".join(ingredients) + "."
+
+        # 0 a 2 negaciones explícitas (solo sobre alérgenos NO presentes como directos)
+        remaining = [a for a in allergens if a["code"] not in direct_codes]
+        if remaining and rng.random() < 0.45:
+            n_neg = rng.randint(1, min(2, len(remaining)))
+            for al in rng.sample(remaining, k=n_neg):
+                term = rng.choice(al["direct_terms"][:3])
+                negated_phrases.append(rng.choice(NEGATION_TEMPLATES).format(item=term))
+
+        # 0 a 2 trazas (solo sobre alérgenos NO presentes como directos ni negados)
+        trace_pool = [a for a in remaining if not any(a["code"] in p for p in negated_phrases)]
+        trace_sentence = ""
+        if trace_pool and rng.random() < 0.42:
+            n_tr = rng.randint(1, min(2, len(trace_pool)))
+            chosen_tr = rng.sample(trace_pool, k=n_tr)
+            terms = []
+            for al in chosen_tr:
+                trace_codes.add(al["code"])
+                terms.append(rng.choice(al["direct_terms"][:4]))
+            joined = " y ".join(terms)
+            trace_sentence = rng.choice(TRACE_TEMPLATES).format(items=joined)
+
+        parts = [text]
+        if negated_phrases:
+            parts.extend(negated_phrases)
+        if trace_sentence:
+            parts.append(trace_sentence)
+
+        full_text = " ".join(parts)
+        full_text = inject_ocr_noise(full_text, rng)
+
+        y = [0] * len(label_list)
+        for c in direct_codes:
+            y[label_to_idx[f"direct:{c}"]] = 1
+        for c in trace_codes:
+            y[label_to_idx[f"trace:{c}"]] = 1
+
+        samples.append(
+            {
+                "text": full_text,
+                "labels": y,
+                "direct_codes": sorted(direct_codes),
+                "trace_codes": sorted(trace_codes),
+                "source": "synthetic_minsal",
+            }
+        )
+
+    return samples
+
+
+def load_sqlite_scans(db_path: Path, label_list: list[str]) -> list[dict]:
+    """Incorpora escaneos reales exitosos desde SQLite (ciclo MLOps de destilación)."""
+    if not db_path.exists():
+        return []
+    label_to_idx = {lbl: i for i, lbl in enumerate(label_list)}
+    conn = sqlite3.connect(str(db_path))
+    rows = conn.execute(
+        """
+        SELECT extracted_text, detected_findings_json
+        FROM scans
+        WHERE status = 'completed' AND length(extracted_text) >= 15
+        """
+    ).fetchall()
+    conn.close()
+
+    out: list[dict] = []
+    for raw_text, findings_json in rows:
+        try:
+            findings = json.loads(findings_json or "[]")
+        except Exception:
+            continue
+        y = [0] * len(label_list)
+        direct_codes = set()
+        trace_codes = set()
+        for f in findings:
+            code = f.get("allergen_code")
+            cat = f.get("category")
+            if cat in ("directo", "derivado_oculto") and f"direct:{code}" in label_to_idx:
+                y[label_to_idx[f"direct:{code}"]] = 1
+                direct_codes.add(code)
+            elif cat == "traza" and f"trace:{code}" in label_to_idx:
+                y[label_to_idx[f"trace:{code}"]] = 1
+                trace_codes.add(code)
+        out.append(
+            {
+                "text": raw_text.strip(),
+                "labels": y,
+                "direct_codes": sorted(direct_codes),
+                "trace_codes": sorted(trace_codes),
+                "source": "sqlite_distilled",
+            }
+        )
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Construir dataset multi-etiqueta para BETO")
+    parser.add_argument("--samples", type=int, default=1600, help="Cantidad de ejemplos sintéticos curados")
+    parser.add_argument("--val-ratio", type=float, default=0.15, help="Fracción de validación")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--sqlite-db",
+        type=Path,
+        default=ROOT_DIR / "backend" / "data" / "allerscan.db",
+        help="Ruta opcional a SQLite para sumar escaneos reales destilados",
+    )
+    args = parser.parse_args()
+
+    taxonomy = load_taxonomy()
+    label_list = build_label_list(taxonomy)
+
+    data = generate_synthetic_examples(taxonomy, args.samples, args.seed)
+    real_rows = load_sqlite_scans(args.sqlite_db, label_list)
+    data.extend(real_rows)
+
+    rng = random.Random(args.seed)
+    rng.shuffle(data)
+
+    split_idx = max(1, int(len(data) * (1.0 - args.val_ratio)))
+    train_data = data[:split_idx]
+    val_data = data[split_idx:]
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "labels.json").write_text(
+        json.dumps(
+            {
+                "taxonomy_version": taxonomy.get("taxonomy_version", "1.0.0"),
+                "labels": label_list,
+            },
+            indent=2,
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    with open(OUT_DIR / "train.jsonl", "w", encoding="utf-8") as f:
+        for row in train_data:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    with open(OUT_DIR / "val.jsonl", "w", encoding="utf-8") as f:
+        for row in val_data:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    print(f"Dataset generado en {OUT_DIR}")
+    print(f"  Total ejemplos : {len(data)} (sintéticos: {args.samples}, SQLite reales: {len(real_rows)})")
+    print(f"  Train / Val    : {len(train_data)} / {len(val_data)}")
+    print(f"  Etiquetas      : {len(label_list)} (14 direct/hidden + 14 trace)")
+
+
+if __name__ == "__main__":
+    main()

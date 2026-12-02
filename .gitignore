@@ -32,6 +32,12 @@ evaluation/reports/*.json
 evaluation/reports/*.md
 !evaluation/reports/.gitkeep
 
+# ML large artifacts & checkpoints (train/export locally or via Colab)
+ml/checkpoints/
+ml/artifacts/
+ml/tessdata/
+ml/data/*.jsonl
+
 # OS / IDE / Local design tooling
 .DS_Store
 .vscode/
