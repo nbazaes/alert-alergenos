@@ -98,6 +98,7 @@ def export_to_onnx(model, tokenizer, output_dir: Path, max_length: int = 256) ->
             "logits": {0: "batch_size"},
         },
         opset_version=17,
+        dynamo=False,
     )
     return onnx_path
 
