@@ -10,32 +10,32 @@ import {
 
 const VERDICT_STYLES = {
   APTO: {
-    container: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-    badge: 'bg-emerald-600 text-white',
-    title: 'APTO PARA TU PERFIL',
+    container: 'border-safe-border bg-safe-soft text-ink',
+    badge: 'bg-safe text-accent-ink',
+    title: 'Apto para tu perfil',
     icon: CheckCircle2,
-    iconColor: 'text-emerald-600',
+    iconColor: 'text-safe',
   },
   PRECAUCION_TRAZAS: {
-    container: 'bg-amber-50 border-amber-300 text-amber-950',
-    badge: 'bg-amber-500 text-white',
-    title: 'PRECAUCIÓN POR TRAZAS',
+    container: 'border-caution-border bg-caution-soft text-ink',
+    badge: 'bg-caution text-accent-ink',
+    title: 'Precaución por trazas',
     icon: AlertTriangle,
-    iconColor: 'text-amber-600',
+    iconColor: 'text-caution',
   },
   NO_APTO: {
-    container: 'bg-rose-50 border-rose-300 text-rose-950',
-    badge: 'bg-rose-600 text-white',
-    title: 'NO APTO — RIESGO DETECTADO',
+    container: 'border-danger-border bg-danger-soft text-ink',
+    badge: 'bg-danger text-accent-ink',
+    title: 'No apto — riesgo detectado',
     icon: ShieldAlert,
-    iconColor: 'text-rose-600',
+    iconColor: 'text-danger',
   },
   BLOQUEADO: {
-    container: 'bg-slate-100 border-slate-400 text-slate-900',
-    badge: 'bg-slate-700 text-white',
-    title: 'VEREDICTO BLOQUEADO (GUARDRAIL SANITARIO)',
+    container: 'border-rule bg-paper-2 text-ink',
+    badge: 'bg-ink text-paper',
+    title: 'Veredicto bloqueado por guardrail sanitario',
     icon: ShieldOff,
-    iconColor: 'text-slate-700',
+    iconColor: 'text-ink-2',
   },
 };
 
@@ -47,20 +47,26 @@ export default function TrafficLightCard({ scan, onReportError }) {
   const confidencePct = Math.round((scan.guardrail?.ocr_confidence || 0) * 100);
 
   return (
-    <div className={`rounded-2xl border-2 p-5 shadow-sm ${style.container}`}>
+    <section
+      aria-live="polite"
+      className={`rounded-card border p-6 shadow-cast ${style.container}`}
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-3">
-          <Icon className={`mt-0.5 h-8 w-8 shrink-0 ${style.iconColor}`} />
-          <div>
+        <div className="flex items-start gap-3.5">
+          <Icon className={`mt-0.5 h-7 w-7 shrink-0 ${style.iconColor}`} aria-hidden="true" />
+          <div className="min-w-0">
             <span
-              className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold tracking-wide ${style.badge}`}
+              role="status"
+              className={`inline-block rounded-pill px-3 py-1 text-xs font-medium ${style.badge}`}
             >
               {style.title}
             </span>
             {scan.product_label && (
-              <h3 className="mt-2 text-lg font-bold">{scan.product_label}</h3>
+              <h3 className="mt-2 font-display text-xl font-normal text-ink">
+                {scan.product_label}
+              </h3>
             )}
-            <p className="mt-1 text-sm leading-relaxed">{scan.summary_es}</p>
+            <p className="mt-1.5 text-base leading-relaxed text-ink-2">{scan.summary_es}</p>
           </div>
         </div>
 
@@ -68,34 +74,43 @@ export default function TrafficLightCard({ scan, onReportError }) {
           <button
             type="button"
             onClick={() => onReportError(scan)}
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-current/20 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-white"
+            className="rf-btn-quiet shrink-0 self-start"
           >
-            <Flag className="h-3.5 w-3.5 text-rose-600" />
+            <Flag className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
             Reportar error
           </button>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-current/10 pt-3 text-xs opacity-80">
-        <span className="inline-flex items-center gap-1">
-          <Clock className="h-3.5 w-3.5" />
-          Tiempo: <strong>{latencySec} s</strong> ({scan.metadata?.latency_ms} ms)
-        </span>
+      <dl className="num mt-5 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-rule pt-4 text-xs text-ink-2 sm:grid-cols-5">
+        <div>
+          <dt className="text-muted">Tiempo</dt>
+          <dd className="mt-0.5 flex items-center gap-1 font-medium text-ink">
+            <Clock className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+            {latencySec}&nbsp;s ({scan.metadata?.latency_ms}&nbsp;ms)
+          </dd>
+        </div>
         {scan.status === 'completed' && (
-          <span>
-            Confianza lectura: <strong>{confidencePct}%</strong>
-          </span>
+          <div>
+            <dt className="text-muted">Confianza</dt>
+            <dd className="mt-0.5 font-medium text-ink">{confidencePct}%</dd>
+          </div>
         )}
-        <span>
-          Nitidez OpenCV: <strong>{scan.guardrail?.sharpness_score ?? 0}</strong>
-        </span>
-        <span>
-          Motor: <strong>{scan.metadata?.engine_used}</strong>
-        </span>
-        <span>
-          Taxonomía MINSAL: <strong>v{scan.metadata?.taxonomy_version}</strong>
-        </span>
-      </div>
-    </div>
+        <div>
+          <dt className="text-muted">Nitidez OpenCV</dt>
+          <dd className="mt-0.5 font-medium text-ink">
+            {scan.guardrail?.sharpness_score ?? 0}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted">Motor</dt>
+          <dd className="mt-0.5 font-medium text-ink">{scan.metadata?.engine_used}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Taxonomía MINSAL</dt>
+          <dd className="mt-0.5 font-medium text-ink">v{scan.metadata?.taxonomy_version}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }

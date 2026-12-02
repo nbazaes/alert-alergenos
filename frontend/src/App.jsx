@@ -9,7 +9,7 @@ import MetricsPage from './pages/MetricsPage';
 
 const TABS = [
   { id: 'scanner', label: 'Escáner', icon: Camera },
-  { id: 'profile', label: 'Mi Perfil', icon: SlidersHorizontal },
+  { id: 'profile', label: 'Mi perfil', icon: SlidersHorizontal },
   { id: 'history', label: 'Historial', icon: History },
   { id: 'metrics', label: 'Métricas', icon: BarChart3 },
 ];
@@ -23,26 +23,22 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 sm:pb-10">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-base font-extrabold tracking-tight text-slate-900">
-                AllerScan AI
-              </span>
-              <span className="ml-2 hidden rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 sm:inline">
-                MINSAL 14 Alérgenos
-              </span>
-            </div>
+    <div className="min-h-dvh bg-paper pb-24 text-ink sm:pb-12">
+      <a className="rf-skip" href="#main">
+        Ir al contenido
+      </a>
+
+      {/* Barra superior opaca */}
+      <header className="rf-bar sticky top-0 border-b border-rule">
+        <div className="rf-shell flex h-16 items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+            <span className="font-display text-lg font-normal tracking-tight text-ink">
+              AllerScan AI
+            </span>
           </div>
 
-          {/* Nav escritorio */}
-          <nav className="hidden items-center gap-1 sm:flex">
+          <nav aria-label="Secciones principales" className="hidden items-center gap-1 sm:flex">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -50,41 +46,38 @@ export default function App() {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
-                    active
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
+                  className="rf-tab"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {tab.label}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <div className="text-xs font-bold text-slate-800">@{user.alias}</div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-sm font-medium text-ink">@{user.alias}</div>
+              <div className="num text-xs text-muted">
                 {profile?.restrictions?.length || 0} restricción(es)
               </div>
             </div>
             <button
               type="button"
               onClick={logout}
+              aria-label="Cerrar sesión"
               title="Cerrar sesión"
-              className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+              className="rf-btn-quiet px-3"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Contenido principal */}
-      <main className="mx-auto max-w-4xl px-4 py-6">
+      <main id="main" className="rf-shell py-8">
         {activeTab === 'scanner' && (
           <ScannerPage onNavigateProfile={() => setActiveTab('profile')} />
         )}
@@ -93,8 +86,11 @@ export default function App() {
         {activeTab === 'metrics' && <MetricsPage />}
       </main>
 
-      {/* Navegación inferior móvil */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white sm:hidden">
+      {/* Navegación inferior móvil opaca */}
+      <nav
+        aria-label="Navegación móvil"
+        className="rf-bar fixed bottom-0 left-0 right-0 grid grid-cols-4 border-t border-rule sm:hidden"
+      >
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -102,12 +98,13 @@ export default function App() {
             <button
               key={tab.id}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-bold ${
-                active ? 'text-indigo-600' : 'text-slate-500'
+              className={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                active ? 'text-accent-hi' : 'text-muted'
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-5 w-5" aria-hidden="true" />
               {tab.label}
             </button>
           );

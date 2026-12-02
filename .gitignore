@@ -32,7 +32,8 @@ evaluation/reports/*.json
 evaluation/reports/*.md
 !evaluation/reports/.gitkeep
 
-# OS / IDE
+# OS / IDE / Local design tooling
 .DS_Store
 .vscode/
 .idea/
+.hallmark/

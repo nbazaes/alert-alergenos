@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, BarChart3, CheckCircle2, Clock, RefreshCw, ShieldAlert } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
 
 export default function MetricsPage() {
@@ -29,137 +29,145 @@ export default function MetricsPage() {
   const golden = data?.golden_dataset_report;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 border-b border-rule pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <BarChart3 className="h-5 w-5 text-indigo-600" />
-            Evaluación Cuantitativa y Monitoreo MLOps
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
-            Telemetría de producción local y resultados del <em>golden dataset</em> (metas: Recall ≥ 90%,
-            Accuracy ≥ 85%, Latencia &lt; 10 s).
+          <h1 className="font-display text-2xl font-normal text-ink sm:text-3xl">
+            Evaluación cuantitativa y monitoreo MLOps
+          </h1>
+          <p className="mt-1.5 text-base text-ink-2">
+            Telemetría operacional y resultados del golden dataset (metas: Recall ≥ 90%, Accuracy ≥
+            85%, latencia &lt; 10&nbsp;s).
           </p>
         </div>
         <button
           type="button"
           onClick={loadSummary}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          disabled={loading}
+          aria-busy={loading}
+          className="rf-btn-quiet shrink-0 self-start sm:self-auto"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'rf-spin' : ''}`} aria-hidden="true" />
           Actualizar
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="rounded-inner border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
           {error}
         </div>
       )}
 
+      {/* Telemetría operacional con divisores de pelo (sin iconos en tiles) */}
       {sys && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="text-xs font-medium text-slate-500">Motor activo</div>
-            <div className="mt-1 text-sm font-bold text-slate-900">{sys.ai_engine_mode}</div>
-            <div className="text-[11px] text-slate-400">{sys.gemini_model}</div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="text-xs font-medium text-slate-500">Taxonomía MINSAL</div>
-            <div className="mt-1 text-sm font-bold text-slate-900">v{sys.taxonomy_version}</div>
-            <div className="text-[11px] text-slate-400">Prompt v{sys.prompt_version}</div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="text-xs font-medium text-slate-500">Latencia media</div>
-            <div className="mt-1 flex items-center gap-1 text-sm font-bold text-slate-900">
-              <Clock className="h-4 w-4 text-indigo-500" />
-              {((ops?.avg_latency_ms || 0) / 1000).toFixed(2)} s
+        <section aria-label="Telemetría del sistema" className="rf-surface p-6">
+          <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-rule">
+            <div className="lg:pr-6">
+              <dt className="text-sm text-muted">Motor activo</dt>
+              <dd className="mt-1 font-display text-xl font-normal text-ink">
+                {sys.ai_engine_mode}
+              </dd>
+              <dd className="mt-0.5 text-xs text-muted">{sys.gemini_model}</dd>
             </div>
-            <div className="text-[11px] text-emerald-600">Meta: &lt; 10.0 s</div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="text-xs font-medium text-slate-500">Reportes de error</div>
-            <div className="mt-1 flex items-center gap-1 text-sm font-bold text-slate-900">
-              <ShieldAlert className="h-4 w-4 text-rose-500" />
-              {ops?.total_error_reports ?? 0} ({ops?.false_negative_reports ?? 0} FN)
+            <div className="lg:px-6">
+              <dt className="text-sm text-muted">Taxonomía MINSAL</dt>
+              <dd className="num mt-1 font-display text-xl font-normal text-ink">
+                v{sys.taxonomy_version}
+              </dd>
+              <dd className="num mt-0.5 text-xs text-muted">Prompt v{sys.prompt_version}</dd>
             </div>
-            <div className="text-[11px] text-slate-400">
-              Bloqueos guardrail: {ops?.blocked_by_guardrail ?? 0}/{ops?.total_scans ?? 0}
+            <div className="lg:px-6">
+              <dt className="text-sm text-muted">Latencia media</dt>
+              <dd className="num mt-1 font-display text-xl font-normal text-ink">
+                {((ops?.avg_latency_ms || 0) / 1000).toFixed(2)}&nbsp;s
+              </dd>
+              <dd className="mt-0.5 text-xs text-safe">Meta: &lt; 10.0&nbsp;s</dd>
             </div>
-          </div>
-        </div>
+            <div className="lg:pl-6">
+              <dt className="text-sm text-muted">Reportes de error</dt>
+              <dd className="num mt-1 font-display text-xl font-normal text-ink">
+                {ops?.total_error_reports ?? 0} ({ops?.false_negative_reports ?? 0} FN)
+              </dd>
+              <dd className="num mt-0.5 text-xs text-muted">
+                Bloqueos guardrail: {ops?.blocked_by_guardrail ?? 0}/{ops?.total_scans ?? 0}
+              </dd>
+            </div>
+          </dl>
+        </section>
       )}
 
-      {/* Reporte del Golden Dataset */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <Activity className="h-5 w-5 text-emerald-600" />
-          Resultados del Golden Dataset (25–30 envases reales)
-        </h3>
+      {/* Golden dataset: figuras en Funnel Display 300 + tabla horizontal */}
+      <section className="space-y-6">
+        <h2 className="font-display text-xl font-normal text-ink">
+          Resultados del golden dataset (25–30 envases reales)
+        </h2>
 
         {!golden ? (
-          <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
-            Aún no hay una corrida guardada en <code>evaluation/reports/</code>. Ejecuta:
-            <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 p-2.5 text-xs text-slate-100">
+          <div className="rf-well p-6 text-sm text-ink-2">
+            <p>
+              Aún no hay una corrida guardada en <code>evaluation/reports/</code>. Ejecuta el script
+              de evaluación para visualizar Recall, Accuracy y matriz de confusión:
+            </p>
+            <pre className="mt-3 overflow-x-auto rounded-inner bg-ink p-3.5 text-xs text-paper">
               python evaluation/run_evaluation.py --dataset evaluation/golden_dataset.template.json --mode text-only
             </pre>
-            para evaluar tus envases etiquetados y visualizar Recall, Accuracy y la matriz de confusión aquí.
           </div>
         ) : (
-          <div className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="text-xs font-medium text-slate-500">Recall en Alérgenos</div>
-                <div className="mt-1 text-2xl font-extrabold text-slate-900">
+          <div className="space-y-6">
+            <dl className="rf-surface grid grid-cols-1 gap-6 p-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-rule">
+              <div className="sm:pr-6">
+                <dt className="text-sm text-muted">Recall en alérgenos</dt>
+                <dd className="num mt-1 font-display text-3xl font-light text-ink">
                   {(golden.metrics.allergen_recall * 100).toFixed(1)}%
-                </div>
-                <div
-                  className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold ${
-                    golden.metrics.allergen_recall >= 0.9 ? 'text-emerald-700' : 'text-rose-700'
+                </dd>
+                <dd
+                  className={`mt-1 text-xs font-medium ${
+                    golden.metrics.allergen_recall >= 0.9 ? 'text-safe' : 'text-danger'
                   }`}
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
                   Meta ≥ 90%
-                </div>
+                </dd>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="text-xs font-medium text-slate-500">Accuracy Global Semáforo</div>
-                <div className="mt-1 text-2xl font-extrabold text-slate-900">
+              <div className="sm:px-6">
+                <dt className="text-sm text-muted">Accuracy global semáforo</dt>
+                <dd className="num mt-1 font-display text-3xl font-light text-ink">
                   {(golden.metrics.verdict_accuracy * 100).toFixed(1)}%
-                </div>
-                <div
-                  className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold ${
-                    golden.metrics.verdict_accuracy >= 0.85 ? 'text-emerald-700' : 'text-rose-700'
+                </dd>
+                <dd
+                  className={`mt-1 text-xs font-medium ${
+                    golden.metrics.verdict_accuracy >= 0.85 ? 'text-safe' : 'text-danger'
                   }`}
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
                   Meta ≥ 85%
-                </div>
+                </dd>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="text-xs font-medium text-slate-500">Tiempo Promedio</div>
-                <div className="mt-1 text-2xl font-extrabold text-slate-900">
-                  {(golden.metrics.avg_latency_ms / 1000).toFixed(2)} s
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
+              <div className="sm:pl-6">
+                <dt className="text-sm text-muted">Tiempo promedio</dt>
+                <dd className="num mt-1 font-display text-3xl font-light text-ink">
+                  {(golden.metrics.avg_latency_ms / 1000).toFixed(2)}&nbsp;s
+                </dd>
+                <dd className="num mt-1 text-xs text-muted">
                   Evaluado en {golden.total_cases} casos ({golden.evaluation_mode})
-                </div>
+                </dd>
               </div>
-            </div>
+            </dl>
 
             {golden.confusion_matrix && (
               <div className="overflow-x-auto">
-                <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-                  Matriz de Confusión (Real vs Predicho)
-                </h4>
-                <table className="w-full border-collapse text-left text-xs">
+                <h3 className="mb-3 text-sm font-medium text-ink">
+                  Matriz de confusión (real frente a predicho)
+                </h3>
+                <table className="rf-table">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50">
-                      <th className="p-2 font-bold text-slate-700">Real \ Predicho</th>
+                    <tr>
+                      <th scope="col">Real \ Predicho</th>
                       {Object.keys(golden.confusion_matrix).map((col) => (
-                        <th key={col} className="p-2 font-bold text-slate-700">
+                        <th key={col} scope="col">
                           {col}
                         </th>
                       ))}
@@ -167,18 +175,18 @@ export default function MetricsPage() {
                   </thead>
                   <tbody>
                     {Object.entries(golden.confusion_matrix).map(([rowLabel, cols]) => (
-                      <tr key={rowLabel} className="border-b border-slate-100">
-                        <td className="p-2 font-semibold text-slate-800">{rowLabel}</td>
+                      <tr key={rowLabel}>
+                        <td className="font-medium text-ink">{rowLabel}</td>
                         {Object.entries(cols).map(([colLabel, count]) => (
                           <td
                             key={colLabel}
-                            className={`p-2 ${
+                            className={
                               rowLabel === colLabel && count > 0
-                                ? 'bg-emerald-50 font-bold text-emerald-800'
+                                ? 'bg-safe-soft font-medium text-safe'
                                 : count > 0
-                                ? 'bg-rose-50 font-semibold text-rose-700'
-                                : 'text-slate-400'
-                            }`}
+                                ? 'bg-danger-soft font-medium text-danger'
+                                : 'text-muted'
+                            }
                           >
                             {count}
                           </td>
@@ -191,7 +199,7 @@ export default function MetricsPage() {
             )}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

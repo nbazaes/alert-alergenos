@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import CausticsCanvas from '../components/CausticsCanvas';
 
 export default function AuthPage() {
   const { login, register } = useAuth();
@@ -28,109 +29,148 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md">
-            <ShieldCheck className="h-7 w-7" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">AllerScan AI</h1>
-            <p className="text-xs font-medium text-slate-500">
-              Escáner de Ingredientes y Alérgenos Ocultos (MINSAL Chile)
+    <div className="min-h-dvh bg-paper px-4 py-10 text-ink sm:py-16">
+      <div className="rf-shell">
+        <div className="rf-stage grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+          <CausticsCanvas paused />
+
+          {/* Columna de identidad sobre yeso limpio */}
+          <div className="relative z-10 space-y-5 lg:col-span-6">
+            <div className="flex items-center gap-2.5 text-accent">
+              <ShieldCheck className="h-6 w-6 shrink-0" aria-hidden="true" />
+              <span className="font-display text-lg text-ink">AllerScan AI</span>
+            </div>
+
+            <h1 className="font-display text-3xl font-normal text-ink sm:text-4xl">
+              Escáner de ingredientes y alérgenos ocultos
+            </h1>
+
+            <p className="max-w-[46ch] text-base leading-relaxed text-ink-2">
+              Analiza fotografías de etiquetas frente a los 14 alérgenos obligatorios del MINSAL y
+              recibe un semáforo de seguridad auditable en menos de 10 segundos.
             </p>
-          </div>
-        </div>
 
-        <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-xs leading-relaxed text-indigo-900">
-          <strong>Privacidad por diseño:</strong> usamos cuentas seudonimizadas. No pedimos RUT,
-          correo ni nombre real; solo un alias y tu contraseña cifrada con <code>bcrypt</code>.
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError('');
-            }}
-            className={`rounded-lg py-2 transition ${
-              mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-            }`}
-          >
-            Iniciar sesión
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register');
-              setError('');
-            }}
-            className={`rounded-lg py-2 transition ${
-              mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-            }`}
-          >
-            Crear alias
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Alias seudónimo
-            </label>
-            <div className="relative mt-1">
-              <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
-                required
-                minLength={3}
-                maxLength={40}
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                placeholder="ej. familia_celiaca01"
-                className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Solo letras, números, punto, guion o guion bajo (sin espacios).
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Contraseña</label>
-            <div className="relative mt-1">
-              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
-                className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none"
-              />
+            <div className="border-t border-rule pt-4 text-sm leading-relaxed text-muted">
+              <strong className="font-medium text-ink">Privacidad por diseño:</strong> cuentas
+              seudonimizadas sin RUT, correo ni nombre real; contraseña cifrada con{' '}
+              <code>bcrypt</code>.
             </div>
           </div>
 
-          {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
-              {error}
+          {/* Panel claro flotando sobre la luz refractada */}
+          <div className="rf-surface-lead relative z-10 p-6 sm:p-8 lg:col-span-6">
+            <div
+              role="tablist"
+              aria-label="Modo de acceso"
+              className="grid grid-cols-2 gap-1 rounded-pill bg-paper-2 p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                }}
+                className={`min-h-[40px] rounded-pill px-4 text-sm font-medium whitespace-nowrap transition-colors ${
+                  mode === 'login' ? 'bg-light text-ink shadow-card' : 'text-muted hover:text-ink'
+                }`}
+              >
+                Iniciar sesión
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'register'}
+                onClick={() => {
+                  setMode('register');
+                  setError('');
+                }}
+                className={`min-h-[40px] rounded-pill px-4 text-sm font-medium whitespace-nowrap transition-colors ${
+                  mode === 'register' ? 'bg-light text-ink shadow-card' : 'text-muted hover:text-ink'
+                }`}
+              >
+                Crear alias
+              </button>
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {loading
-              ? 'Procesando...'
-              : mode === 'login'
-              ? 'Entrar a AllerScan AI'
-              : 'Crear cuenta seudonimizada'}
-          </button>
-        </form>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label htmlFor="auth-alias" className="block text-sm font-medium text-ink">
+                  Alias seudónimo
+                </label>
+                <div className="relative mt-1.5">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="auth-alias"
+                    name="alias"
+                    type="text"
+                    autoComplete="username"
+                    required
+                    minLength={3}
+                    maxLength={40}
+                    value={alias}
+                    onChange={(e) => setAlias(e.target.value)}
+                    placeholder="ej. familia_celiaca01"
+                    className="rf-input pl-10"
+                  />
+                </div>
+                <p className="mt-1 min-h-[1lh] text-xs text-muted">
+                  Solo letras, números, punto, guion o guion bajo (sin espacios).
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="auth-password" className="block text-sm font-medium text-ink">
+                  Contraseña
+                </label>
+                <div className="relative mt-1.5">
+                  <Lock
+                    className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="auth-password"
+                    name="password"
+                    type="password"
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="rf-input pl-10"
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-inner border border-danger-border bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+                >
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                aria-busy={loading}
+                className="rf-btn w-full"
+              >
+                {loading
+                  ? 'Procesando…'
+                  : mode === 'login'
+                  ? 'Entrar a AllerScan AI'
+                  : 'Crear cuenta seudonimizada'}
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   );

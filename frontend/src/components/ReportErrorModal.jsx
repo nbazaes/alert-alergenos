@@ -31,86 +31,105 @@ export default function ReportErrorModal({ scan, onClose, onSubmitted }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <Flag className="h-5 w-5 text-rose-600" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-modal-title"
+      className="rf-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div className="rf-surface-lead w-full max-w-md bg-paper p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h3
+            id="report-modal-title"
+            className="flex items-center gap-2 font-display text-xl font-normal text-ink"
+          >
+            <Flag className="h-5 w-5 text-danger" aria-hidden="true" />
             Reportar error en lectura
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Cerrar ventana"
+            className="rf-btn-quiet px-2.5"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-1 text-xs text-slate-500">
-          Tu reporte alimenta el monitoreo MLOps para mejorar la taxonomía MINSAL y calibrar el modelo.
+        <p className="mt-2 text-sm text-muted">
+          Tu reporte alimenta el monitoreo MLOps para mejorar la taxonomía MINSAL y calibrar el
+          modelo.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">Tipo de error</label>
+            <label htmlFor="report-error-type" className="block text-sm font-medium text-ink">
+              Tipo de error
+            </label>
             <select
+              id="report-error-type"
+              name="error_type"
               value={errorType}
               onChange={(e) => setErrorType(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5"
             >
               <option value="falso_negativo">Falso negativo (no detectó un alérgeno real)</option>
               <option value="falso_positivo">Falso positivo (marcó un alérgeno inexistente)</option>
-              <option value="ocr_incorrecto">Error de lectura de texto / OCR</option>
+              <option value="ocr_incorrecto">Error de lectura de texto u OCR</option>
               <option value="otro">Otro problema</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Veredicto que esperabas
+            <label htmlFor="report-expected" className="block text-sm font-medium text-ink">
+              Veredicto esperado
             </label>
             <select
+              id="report-expected"
+              name="expected_verdict"
               value={expectedVerdict}
               onChange={(e) => setExpectedVerdict(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="rf-input mt-1.5"
             >
-              <option value="NO_APTO">No Apto</option>
-              <option value="PRECAUCION_TRAZAS">Precaución por Trazas</option>
+              <option value="NO_APTO">No apto</option>
+              <option value="PRECAUCION_TRAZAS">Precaución por trazas</option>
               <option value="APTO">Apto</option>
               <option value="BLOQUEADO">Debió bloquearse por mala foto</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Detalle (ingrediente o término omitido)
+            <label htmlFor="report-comment" className="block text-sm font-medium text-ink">
+              Detalle del ingrediente omitido
             </label>
             <textarea
+              id="report-comment"
+              name="comment"
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Ej: La etiqueta decía 'caseinato de calcio' en letra pequeña..."
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              placeholder="Ej: La etiqueta decía «caseinato de calcio» en letra pequeña…"
+              className="rf-input mt-1.5"
             />
           </div>
 
-          {error && <p className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</p>}
+          {error && (
+            <p role="alert" className="rounded-inner bg-danger-soft px-3 py-2 text-xs text-danger">
+              {error}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <button type="button" onClick={onClose} className="rf-btn-quiet">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              aria-busy={submitting}
+              className="rf-btn"
             >
-              {submitting ? 'Enviando...' : 'Enviar reporte'}
+              {submitting ? 'Enviando…' : 'Enviar reporte'}
             </button>
           </div>
         </form>

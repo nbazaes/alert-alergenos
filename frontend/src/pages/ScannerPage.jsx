@@ -1,15 +1,18 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Loader2, RotateCcw, Sparkles, Upload } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import CausticsCanvas from '../components/CausticsCanvas';
 import TrafficLightCard from '../components/TrafficLightCard';
 import AllergenBreakdown from '../components/AllergenBreakdown';
+import AnalysisModal from '../components/AnalysisModal';
 import ReportErrorModal from '../components/ReportErrorModal';
 
 export default function ScannerPage({ onNavigateProfile }) {
   const { profile } = useAuth();
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const resultRef = useRef(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -19,6 +22,15 @@ export default function ScannerPage({ onNavigateProfile }) {
   const [result, setResult] = useState(null);
   const [reportScan, setReportScan] = useState(null);
   const [reportSuccess, setReportSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!result || loading) return;
+    const node = resultRef.current;
+    if (!node) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    node.focus({ preventScroll: true });
+  }, [result, loading]);
 
   const handleFilePicked = (file) => {
     if (!file) return;
@@ -58,45 +70,45 @@ export default function ScannerPage({ onNavigateProfile }) {
   const restrictionsCount = profile?.restrictions?.length || 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {restrictionsCount === 0 && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-amber-950">
-            <strong>Aún no configuras tus alergias.</strong> Selecciona tus restricciones MINSAL para
-            recibir un semáforo personalizado.
+        <div className="flex flex-col items-start justify-between gap-3 rounded-card border border-caution-border bg-caution-soft px-5 py-4 sm:flex-row sm:items-center">
+          <p className="text-sm text-ink">
+            <strong className="font-medium">Aún no configuras tus alergias.</strong> Selecciona tus
+            restricciones MINSAL para recibir un semáforo personalizado.
           </p>
           <button
             type="button"
             onClick={onNavigateProfile}
-            className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700"
+            className="rf-btn-quiet shrink-0"
           >
             Configurar perfil
           </button>
         </div>
       )}
 
-      {/* Zona de captura / subida */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      {/* Escenario Refract: yeso a la izquierda, luz cáustica fija y superficie clara a la derecha */}
+      <section className="rf-stage p-6 sm:p-8">
+        <CausticsCanvas paused />
+
+        <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Escanear etiqueta de ingredientes</h2>
-            <p className="text-sm text-slate-600">
-              Fotografía el bloque de <strong>Ingredientes</strong> con buena luz y sin reflejos.
+            <h1 className="font-display text-2xl font-normal text-ink sm:text-3xl">
+              Escanear etiqueta de ingredientes
+            </h1>
+            <p className="mt-1.5 text-base text-ink-2">
+              Fotografía el bloque de ingredientes con buena luz y sin reflejos.
             </p>
           </div>
           {selectedFile && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
+            <button type="button" onClick={handleReset} className="rf-btn-quiet self-start text-xs">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Nueva foto
             </button>
           )}
         </div>
 
-        {/* Inputs ocultos */}
+        {/* Inputs de archivo y cámara móvil */}
         <input
           ref={cameraInputRef}
           type="file"
@@ -113,88 +125,128 @@ export default function ScannerPage({ onNavigateProfile }) {
           onChange={(e) => handleFilePicked(e.target.files?.[0])}
         />
 
-        {!previewUrl ? (
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 px-6 py-8 text-center transition hover:border-indigo-500 hover:bg-indigo-50"
-            >
-              <Camera className="h-9 w-9 text-indigo-600" />
-              <span className="text-sm font-bold text-indigo-950">Usar cámara (móvil)</span>
-              <span className="text-xs text-indigo-700">Captura directa de la etiqueta</span>
-            </button>
+        <div className="rf-surface-lead relative z-10 mt-6 p-5 sm:p-6">
+          {!previewUrl ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col justify-between gap-4 rounded-inner bg-paper-2 p-5">
+                <div className="flex items-start gap-3">
+                  <Camera className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                  <div>
+                    <h2 className="font-display text-lg font-normal text-ink">Cámara móvil</h2>
+                    <p className="mt-1 text-sm text-muted">
+                      Captura directa de la lista de ingredientes trasera.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="rf-btn w-full"
+                >
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  Usar cámara
+                </button>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition hover:border-indigo-400 hover:bg-slate-50"
-            >
-              <Upload className="h-9 w-9 text-slate-600" />
-              <span className="text-sm font-bold text-slate-900">Subir fotografía</span>
-              <span className="text-xs text-slate-500">JPG, PNG o WEBP (máx. 10 MB)</span>
-            </button>
-          </div>
-        ) : (
-          <div className="mt-4 space-y-4">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
-              <img
-                src={previewUrl}
-                alt="Vista previa de etiqueta"
-                className="mx-auto max-h-72 object-contain"
-              />
+              <div className="flex flex-col justify-between gap-4 rounded-inner bg-paper-2 p-5">
+                <div className="flex items-start gap-3">
+                  <Upload className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" aria-hidden="true" />
+                  <div>
+                    <h2 className="font-display text-lg font-normal text-ink">Subir fotografía</h2>
+                    <p className="mt-1 text-sm text-muted">
+                      JPG, PNG o WEBP hasta 10&nbsp;MB desde tu dispositivo.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rf-btn-quiet w-full"
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  Elegir archivo
+                </button>
+              </div>
             </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-inner bg-paper-3">
+                <img
+                  src={previewUrl}
+                  alt="Vista previa de la etiqueta cargada"
+                  className="mx-auto max-h-72 object-contain"
+                />
+              </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                type="text"
-                value={productLabel}
-                onChange={(e) => setProductLabel(e.target.value)}
-                placeholder="Nombre opcional del producto (ej. Galletas de avena marca X)"
-                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleAnalyze}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Analizando etiqueta...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" />
-                    Analizar ingredientes
-                  </>
-                )}
-              </button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label htmlFor="product-label-input" className="visually-hidden">
+                  Nombre opcional del producto
+                </label>
+                <input
+                  id="product-label-input"
+                  name="product_label"
+                  type="text"
+                  value={productLabel}
+                  onChange={(e) => setProductLabel(e.target.value)}
+                  placeholder="Nombre opcional del producto (ej. Galletas de avena)"
+                  className="rf-input flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={handleAnalyze}
+                  disabled={loading}
+                  aria-busy={loading}
+                  className="rf-btn shrink-0 whitespace-nowrap"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="rf-spin h-4 w-4" aria-hidden="true" />
+                      Analizando…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      Analizar ingredientes
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
-            {error}
-          </div>
-        )}
-      </div>
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-inner border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger"
+            >
+              {error}
+            </div>
+          )}
+        </div>
+      </section>
 
       {reportSuccess && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
-          Gracias: tu reporte de error quedó registrado en el log MLOps para mejora continua.
+        <div
+          role="status"
+          className="rounded-inner border border-safe-border bg-safe-soft px-4 py-3 text-sm text-safe"
+        >
+          Tu reporte de error quedó registrado en el log MLOps para mejora continua.
         </div>
       )}
 
-      {/* Resultados del semáforo y desglose */}
       {result && (
-        <div className="space-y-4">
+        <div
+          ref={resultRef}
+          tabIndex={-1}
+          aria-label="Resultado del análisis"
+          className="space-y-6 scroll-mt-20 focus:outline-none"
+        >
           <TrafficLightCard scan={result} onReportError={(s) => setReportScan(s)} />
           <AllergenBreakdown scan={result} />
         </div>
       )}
+
+      <AnalysisModal open={loading} productLabel={productLabel} />
 
       <ReportErrorModal
         scan={reportScan}
