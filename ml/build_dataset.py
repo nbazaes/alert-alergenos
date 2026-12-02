@@ -18,11 +18,49 @@ import argparse
 import json
 import random
 import sqlite3
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT_DIR / "backend"))
+from app.pipeline.taxonomy_matcher import analyze_text_with_taxonomy
+
 TAXONOMY_PATH = ROOT_DIR / "backend" / "app" / "data" / "taxonomy_minsal_v1.json"
 OUT_DIR = ROOT_DIR / "ml" / "data"
+
+OFF_TAG_TO_MINSAL: dict[str, str] = {
+    "en:gluten": "gluten",
+    "es:gluten": "gluten",
+    "en:milk": "leche",
+    "es:leche": "leche",
+    "en:eggs": "huevo",
+    "es:huevo": "huevo",
+    "en:peanuts": "mani",
+    "es:cacahuetes": "mani",
+    "en:nuts": "frutos_secos",
+    "es:frutos-de-cascara": "frutos_secos",
+    "en:soybeans": "soya",
+    "es:soja": "soya",
+    "en:fish": "pescado",
+    "es:pescado": "pescado",
+    "en:crustaceans": "crustaceos",
+    "es:crustaceos": "crustaceos",
+    "en:molluscs": "moluscos",
+    "es:moluscos": "moluscos",
+    "en:sulphur-dioxide-and-sulphites": "sulfitos",
+    "es:dioxido-de-azufre-y-sulfitos": "sulfitos",
+    "en:sesame-seeds": "sesamo",
+    "es:granos-de-sesamo": "sesamo",
+    "en:mustard": "mostaza",
+    "es:mostaza": "mostaza",
+    "en:celery": "apio",
+    "es:apio": "apio",
+    "en:lupin": "lupino",
+    "es:altramuces": "lupino",
+}
 
 BASE_NEUTRAL_INGREDIENTS = [
     "agua purificada",
@@ -227,9 +265,109 @@ def load_sqlite_scans(db_path: Path, label_list: list[str]) -> list[dict]:
     return out
 
 
+def fetch_openfoodfacts_chile(limit: int, label_list: list[str]) -> list[dict]:
+    """
+    Descarga listas reales de ingredientes de productos en Chile desde Open Food Facts
+    y combina las etiquetas oficiales de OFF con nuestra taxonomía curada MINSAL.
+    """
+    if limit <= 0:
+        return []
+
+    label_to_idx = {lbl: i for i, lbl in enumerate(label_list)}
+    collected: list[dict] = []
+    seen_texts: set[str] = set()
+    page = 1
+    max_pages = max(1, (limit // 50) + 5)
+
+    while len(collected) < limit and page <= max_pages:
+        params = urllib.parse.urlencode(
+            {
+                "countries_tags_en": "chile",
+                "fields": "ingredients_text_es,ingredients_text,allergens_tags,traces_tags",
+                "page_size": 100,
+                "page": page,
+            }
+        )
+        url = f"https://cl.openfoodfacts.org/api/v2/search?{params}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "AllerScanAI/1.0 (TI2082 Academic Project - Chile)"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            print(f"[OpenFoodFacts] Aviso en página {page}: {exc}")
+            break
+
+        products = payload.get("products") or []
+        if not products:
+            break
+
+        for prod in products:
+            raw_text = (prod.get("ingredients_text_es") or prod.get("ingredients_text") or "").strip()
+            if len(raw_text) < 20 or len(raw_text) > 1500:
+                continue
+            norm_key = raw_text.lower()
+            if norm_key in seen_texts:
+                continue
+            seen_texts.add(norm_key)
+
+            direct_codes: set[str] = set()
+            trace_codes: set[str] = set()
+
+            for tag in prod.get("allergens_tags") or []:
+                mapped = OFF_TAG_TO_MINSAL.get(str(tag).lower())
+                if mapped:
+                    direct_codes.add(mapped)
+            for tag in prod.get("traces_tags") or []:
+                mapped = OFF_TAG_TO_MINSAL.get(str(tag).lower())
+                if mapped and mapped not in direct_codes:
+                    trace_codes.add(mapped)
+
+            # Enriquecer con la taxonomía curada MINSAL (captura derivados ocultos no etiquetados en OFF)
+            tax_findings, _ = analyze_text_with_taxonomy(raw_text, user_allergen_codes=set())
+            for f in tax_findings:
+                if f.category in ("directo", "derivado_oculto"):
+                    direct_codes.add(f.allergen_code)
+                    trace_codes.discard(f.allergen_code)
+                elif f.category == "traza" and f.allergen_code not in direct_codes:
+                    trace_codes.add(f.allergen_code)
+
+            y = [0] * len(label_list)
+            for c in direct_codes:
+                if f"direct:{c}" in label_to_idx:
+                    y[label_to_idx[f"direct:{c}"]] = 1
+            for c in trace_codes:
+                if f"trace:{c}" in label_to_idx:
+                    y[label_to_idx[f"trace:{c}"]] = 1
+
+            collected.append(
+                {
+                    "text": raw_text,
+                    "labels": y,
+                    "direct_codes": sorted(direct_codes),
+                    "trace_codes": sorted(trace_codes),
+                    "source": "openfoodfacts_chile",
+                }
+            )
+            if len(collected) >= limit:
+                break
+
+        page += 1
+
+    return collected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Construir dataset multi-etiqueta para BETO")
     parser.add_argument("--samples", type=int, default=1600, help="Cantidad de ejemplos sintéticos curados")
+    parser.add_argument(
+        "--openfoodfacts",
+        type=int,
+        default=0,
+        help="Cantidad de etiquetas reales de productos chilenos a descargar desde Open Food Facts",
+    )
     parser.add_argument("--val-ratio", type=float, default=0.15, help="Fracción de validación")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -244,7 +382,9 @@ def main() -> None:
     label_list = build_label_list(taxonomy)
 
     data = generate_synthetic_examples(taxonomy, args.samples, args.seed)
+    off_rows = fetch_openfoodfacts_chile(args.openfoodfacts, label_list)
     real_rows = load_sqlite_scans(args.sqlite_db, label_list)
+    data.extend(off_rows)
     data.extend(real_rows)
 
     rng = random.Random(args.seed)
@@ -276,7 +416,10 @@ def main() -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     print(f"Dataset generado en {OUT_DIR}")
-    print(f"  Total ejemplos : {len(data)} (sintéticos: {args.samples}, SQLite reales: {len(real_rows)})")
+    print(
+        f"  Total ejemplos : {len(data)} "
+        f"(sintéticos: {args.samples}, OpenFoodFacts Chile: {len(off_rows)}, SQLite reales: {len(real_rows)})"
+    )
     print(f"  Train / Val    : {len(train_data)} / {len(val_data)}")
     print(f"  Etiquetas      : {len(label_list)} (14 direct/hidden + 14 trace)")
 
