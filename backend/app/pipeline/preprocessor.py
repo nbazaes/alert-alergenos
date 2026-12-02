@@ -49,15 +49,18 @@ def preprocess_image(image_bytes: bytes) -> tuple[bytes | None, ImageQualityMetr
     brightness_mean = float(np.mean(gray))
     contrast_std = float(np.std(gray))
 
-    # Mejora visual controlada: CLAHE en luminancia + unsharp mask suave
+    # Mejora visual controlada: CLAHE suave en luminancia; unsharp mask solo si la foto no viene ya sobre-nítida
     lab = cv2.cvtColor(work_img, cv2.COLOR_BGR2LAB)
     l_chan, a_chan, b_chan = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
     l_enhanced = clahe.apply(l_chan)
     enhanced = cv2.cvtColor(cv2.merge((l_enhanced, a_chan, b_chan)), cv2.COLOR_LAB2BGR)
 
-    blurred = cv2.GaussianBlur(enhanced, (0, 0), sigmaX=1.2)
-    sharpened = cv2.addWeighted(enhanced, 1.35, blurred, -0.35, 0)
+    if sharpness_score < 600.0:
+        blurred = cv2.GaussianBlur(enhanced, (0, 0), sigmaX=1.0)
+        sharpened = cv2.addWeighted(enhanced, 1.25, blurred, -0.25, 0)
+    else:
+        sharpened = enhanced
 
     ok, encoded = cv2.imencode(".jpg", sharpened, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
     if not ok:

@@ -1,10 +1,8 @@
 from dataclasses import dataclass
-import shutil
-import subprocess
-import tempfile
-from pathlib import Path
+from functools import lru_cache
 
-from ..config import ROOT_DIR
+import cv2
+import numpy as np
 
 
 @dataclass
@@ -13,102 +11,85 @@ class LocalOCRResult:
     text: str
     confidence: float
     word_count: int
+    engine: str = "paddleocr-onnx"
     reason: str | None = None
+
+
+@lru_cache(maxsize=1)
+def _get_rapidocr_engine():
+    from rapidocr_onnxruntime import RapidOCR
+
+    # PaddleOCR v4 ONNX: detector DBNet + clasificador de orientación + reconocedor SVTR (CPU)
+    return RapidOCR()
+
+
+def _run_rapidocr_on_array(ocr_engine, img: np.ndarray) -> tuple[str, float, int]:
+    result, _ = ocr_engine(img)
+    if not result:
+        return "", 0.0, 0
+
+    lines: list[str] = []
+    confs: list[float] = []
+    for item in result:
+        if len(item) < 3:
+            continue
+        text = str(item[1]).strip()
+        try:
+            score = float(item[2])
+        except (TypeError, ValueError):
+            continue
+        if text and score >= 0.40:
+            lines.append(text)
+            confs.append(score)
+
+    if not lines:
+        return "", 0.0, 0
+
+    full_text = " ".join(lines).translate(str.maketrans("（），。：；", "(),.:;"))
+    word_count = len(full_text.split())
+    avg_conf = sum(confs) / len(confs)
+    return full_text, round(avg_conf, 3), word_count
 
 
 def extract_text_local_ocr(image_bytes: bytes) -> LocalOCRResult:
     """
-    OCR 100% local usando el binario `tesseract` con salida TSV para medir confianza real.
-    Usa `ml/tessdata/spa.traineddata` si existe en el proyecto, o el `spa` del sistema.
-    Si falla o no está instalado el idioma español, devuelve confidence=0.0 para que la
-    cascada escale a Gemini sin romper el flujo.
+    OCR neuronal 100% local basado en PaddleOCR v4 ONNX (rapidocr-onnxruntime).
+    Maneja envases curvos, fondos coloreados, sombras y rotación automática de 90°.
     """
-    tesseract_bin = shutil.which("tesseract")
-    if not tesseract_bin:
-        return LocalOCRResult(False, "", 0.0, 0, "Binario tesseract no encontrado en el sistema.")
-
-    local_tessdata = ROOT_DIR / "ml" / "tessdata"
-    cmd = [tesseract_bin, "stdin", "stdout", "--psm", "6", "tsv"]
-
-    if (local_tessdata / "spa.traineddata").exists():
-        cmd = [
-            tesseract_bin,
-            "stdin",
-            "stdout",
-            "--tessdata-dir",
-            str(local_tessdata),
-            "-l",
-            "spa",
-            "--psm",
-            "6",
-            "tsv",
-        ]
-    else:
-        # Verificar si `spa` está instalado en el sistema
-        langs = subprocess.run(
-            [tesseract_bin, "--list-langs"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
-        )
-        if "spa" in (langs.stdout + langs.stderr).splitlines():
-            cmd = [tesseract_bin, "stdin", "stdout", "-l", "spa", "--psm", "6", "tsv"]
-        else:
-            return LocalOCRResult(
-                False,
-                "",
-                0.0,
-                0,
-                "Falta paquete de idioma español (spa.traineddata) para Tesseract local.",
-            )
-
     try:
-        with tempfile.NamedTemporaryFile(suffix=".jpg") as tmp:
-            tmp.write(image_bytes)
-            tmp.flush()
-            run_cmd = [tmp.name if part == "stdin" else part for part in cmd]
-            proc = subprocess.run(
-                run_cmd,
-                capture_output=True,
-                text=True,
-                timeout=8,
-                check=False,
-            )
+        ocr_engine = _get_rapidocr_engine()
     except Exception as exc:
-        return LocalOCRResult(False, "", 0.0, 0, f"Error ejecutando Tesseract: {exc}")
+        return LocalOCRResult(False, "", 0.0, 0, "paddleocr-onnx", f"RapidOCR no disponible: {exc}")
 
-    if proc.returncode != 0:
-        return LocalOCRResult(False, "", 0.0, 0, proc.stderr.strip() or "Tesseract falló.")
+    arr = np.frombuffer(image_bytes, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
+        return LocalOCRResult(False, "", 0.0, 0, "paddleocr-onnx", "Imagen no decodificable.")
 
-    words: list[str] = []
-    confs: list[float] = []
-    for line in proc.stdout.splitlines()[1:]:
-        parts = line.split("\t")
-        if len(parts) < 12:
-            continue
-        conf_str = parts[10].strip()
-        word = parts[11].strip()
-        if not word:
-            continue
-        try:
-            conf_val = float(conf_str)
-        except ValueError:
-            continue
-        if conf_val >= 0:
-            words.append(word)
-            # Ignorar basura de 1 carácter en bordes al calcular la confianza media
-            if len(word) >= 2:
-                confs.append(conf_val / 100.0)
+    text, conf, words = _run_rapidocr_on_array(ocr_engine, img)
 
-    if not words:
-        return LocalOCRResult(True, "", 0.0, 0, "No se detectaron palabras legibles con OCR local.")
+    # Si una foto de celular vino rotada 90° (texto de lado), probar rotación 90° horario
+    if len(text) < 25 or conf < 0.65:
+        rot90 = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
+        t90, c90, w90 = _run_rapidocr_on_array(ocr_engine, rot90)
+        if len(t90) > len(text) and c90 >= conf:
+            text, conf, words = t90, c90, w90
 
-    avg_conf = (sum(confs) / len(confs)) if confs else 0.0
+    if len(text.strip()) < 20:
+        return LocalOCRResult(
+            True,
+            text,
+            0.0,
+            words,
+            "paddleocr-onnx",
+            "Poco texto legible con PaddleOCR ONNX.",
+        )
+
     return LocalOCRResult(
         available=True,
-        text=" ".join(words),
-        confidence=round(avg_conf, 3),
-        word_count=len(words),
+        text=text,
+        confidence=conf,
+        word_count=words,
+        engine="paddleocr-onnx",
         reason=None,
     )

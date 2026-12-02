@@ -76,6 +76,12 @@ def _run_hybrid_cascade(
     beto_dir = Path(settings.beto_model_dir)
     if is_beto_available(beto_dir):
         ocr = extract_text_local_ocr(enhanced_jpeg_bytes)
+        print(
+            f"[Hybrid] OCR local ({ocr.engine}) available={ocr.available} conf={ocr.confidence:.2f} "
+            f"words={ocr.word_count} min_conf={settings.local_ocr_min_confidence:.2f} "
+            f"preview={ocr.text[:80]!r}",
+            flush=True,
+        )
         if (
             ocr.available
             and ocr.confidence >= settings.local_ocr_min_confidence
@@ -87,9 +93,9 @@ def _run_hybrid_cascade(
                     ocr_confidence=ocr.confidence,
                     model_dir=beto_dir,
                 )
-                return beto_out, "beto-onnx-local"
-            except Exception:
-                # Si falla inferencia local por cualquier motivo, escalar con seguridad a Gemini
+                return beto_out, f"{ocr.engine} + beto-onnx"
+            except Exception as exc:
+                print(f"[Hybrid] Error en BETO ONNX ({exc}), escalando a Gemini fallback.")
                 pass
 
     if not settings.gemini_api_key or settings.gemini_api_key.startswith("tu_api_key"):

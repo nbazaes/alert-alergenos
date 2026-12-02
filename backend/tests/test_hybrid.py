@@ -14,6 +14,7 @@ def test_hybrid_cascade_uses_local_beto_when_ocr_confident(monkeypatch):
             text="Ingredientes: harina de trigo, caseinato de sodio, sal.",
             confidence=0.91,
             word_count=8,
+            engine="paddleocr-onnx",
         ),
     )
 
@@ -47,7 +48,7 @@ def test_hybrid_cascade_uses_local_beto_when_ocr_confident(monkeypatch):
     cfg = Settings(ai_engine_mode="hybrid", local_ocr_min_confidence=0.80, gemini_api_key="dummy")
     out, engine_used = ai_engine.run_ai_extraction(b"fake-jpg", cfg)
 
-    assert engine_used == "beto-onnx-local"
+    assert engine_used == "paddleocr-onnx + beto-onnx"
     assert called_gemini["flag"] is False
     assert out.findings[0].allergen_code == "leche"
 
