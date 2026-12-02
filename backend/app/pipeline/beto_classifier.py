@@ -29,8 +29,11 @@ def _load_beto_bundle(model_dir_str: str):
     meta = json.loads((target / "labels.json").read_text(encoding="utf-8"))
     tokenizer = Tokenizer.from_file(str(target / "tokenizer.json"))
     max_len = int(meta.get("max_length", 256))
+    pad_id = tokenizer.token_to_id("[PAD]")
+    if pad_id is None:
+        pad_id = 0
     tokenizer.enable_truncation(max_length=max_len)
-    tokenizer.enable_padding(length=max_len)
+    tokenizer.enable_padding(length=max_len, pad_id=pad_id, pad_token="[PAD]")
 
     session = ort.InferenceSession(
         str(target / "model.onnx"),

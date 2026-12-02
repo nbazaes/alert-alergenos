@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn as nn
 from sklearn.metrics import f1_score, precision_score, recall_score
 from torch.utils.data import Dataset
 from transformers import (
@@ -103,14 +104,40 @@ def export_to_onnx(model, tokenizer, output_dir: Path, max_length: int = 256) ->
     return onnx_path
 
 
+class WeightedMultiLabelTrainer(Trainer):
+    """Compensa el desbalance entre las 28 clases (cada alérgeno aparece en ~7% de las etiquetas)."""
+
+    def __init__(self, *args, pos_weight: torch.Tensor | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pos_weight = pos_weight
+
+    def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
+        labels = inputs.pop("labels")
+        outputs = model(**inputs)
+        logits = outputs.logits
+        loss_fn = nn.BCEWithLogitsLoss(
+            pos_weight=self.pos_weight.to(logits.device) if self.pos_weight is not None else None
+        )
+        loss = loss_fn(logits, labels)
+        return (loss, outputs) if return_outputs else loss
+
+
+def compute_pos_weights(train_ds: AllergenDataset, cap: float = 10.0) -> torch.Tensor:
+    matrix = np.array([r["labels"] for r in train_ds.rows], dtype=np.float32)
+    pos_counts = np.maximum(matrix.sum(axis=0), 1.0)
+    neg_counts = np.maximum(len(matrix) - pos_counts, 1.0)
+    weights = np.clip(neg_counts / pos_counts, 1.0, cap)
+    return torch.tensor(weights, dtype=torch.float32)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Entrenar BETO multi-etiqueta y exportar a ONNX")
     parser.add_argument("--model-name", type=str, default=DEFAULT_MODEL)
-    parser.add_argument("--epochs", type=int, default=4)
+    parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--lr", type=float, default=3e-5)
+    parser.add_argument("--lr", type=float, default=5e-5)
     parser.add_argument("--max-length", type=int, default=256)
-    parser.add_argument("--threshold", type=float, default=0.40, help="Umbral calibrado para priorizar Recall >= 90%")
+    parser.add_argument("--threshold", type=float, default=0.50, help="Umbral calibrado con pos_weight para alto Recall")
     parser.add_argument("--output-dir", type=Path, default=ARTIFACT_DIR)
     args = parser.parse_args()
 
@@ -128,6 +155,8 @@ def main() -> None:
 
     train_ds = AllergenDataset(DATA_DIR / "train.jsonl", tokenizer, max_length=args.max_length)
     val_ds = AllergenDataset(DATA_DIR / "val.jsonl", tokenizer, max_length=args.max_length)
+    pos_weight = compute_pos_weights(train_ds, cap=10.0)
+    print(f"pos_weight promedio por desbalance de clases: {pos_weight.mean().item():.2f}x")
 
     ckpt_dir = ROOT_DIR / "ml" / "checkpoints"
     training_args = TrainingArguments(
@@ -136,23 +165,25 @@ def main() -> None:
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
         learning_rate=args.lr,
+        warmup_ratio=0.1,
         weight_decay=0.01,
         eval_strategy="epoch",
         save_strategy="epoch",
         load_best_model_at_end=True,
-        metric_for_best_model="micro_recall",
+        metric_for_best_model="micro_f1",
         greater_is_better=True,
         logging_steps=25,
         fp16=torch.cuda.is_available(),
         report_to="none",
     )
 
-    trainer = Trainer(
+    trainer = WeightedMultiLabelTrainer(
         model=model,
         args=training_args,
         train_dataset=train_ds,
         eval_dataset=val_ds,
         compute_metrics=compute_metrics_fn(args.threshold),
+        pos_weight=pos_weight,
     )
 
     trainer.train()

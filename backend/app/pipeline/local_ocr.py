@@ -97,12 +97,14 @@ def extract_text_local_ocr(image_bytes: bytes) -> LocalOCRResult:
             continue
         if conf_val >= 0:
             words.append(word)
-            confs.append(conf_val / 100.0)
+            # Ignorar basura de 1 carácter en bordes al calcular la confianza media
+            if len(word) >= 2:
+                confs.append(conf_val / 100.0)
 
     if not words:
         return LocalOCRResult(True, "", 0.0, 0, "No se detectaron palabras legibles con OCR local.")
 
-    avg_conf = sum(confs) / len(confs)
+    avg_conf = (sum(confs) / len(confs)) if confs else 0.0
     return LocalOCRResult(
         available=True,
         text=" ".join(words),
