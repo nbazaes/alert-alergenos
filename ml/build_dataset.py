@@ -17,19 +17,54 @@ Salida:
 import argparse
 import json
 import random
+import re
 import sqlite3
-import sys
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT_DIR / "backend"))
-from app.pipeline.taxonomy_matcher import analyze_text_with_taxonomy
-
 TAXONOMY_PATH = ROOT_DIR / "backend" / "app" / "data" / "taxonomy_minsal_v1.json"
 OUT_DIR = ROOT_DIR / "ml" / "data"
+
+
+def _norm(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text.lower())
+    without_accents = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return re.sub(r"\s+", " ", without_accents).strip()
+
+
+def _match_taxonomy_standalone(raw_text: str, taxonomy: dict) -> tuple[set[str], set[str]]:
+    """Matching determinista autocontenido (sin dependencias externas) sobre taxonomy_minsal_v1.json."""
+    trace_phrases = [_norm(p) for p in taxonomy.get("trace_phrases", [])]
+    neg_phrases = [_norm(p) for p in taxonomy.get("negation_phrases", [])]
+    clauses = [c.strip() for c in re.split(r"[\n\r\.;]+", raw_text) if c.strip()]
+
+    direct_codes: set[str] = set()
+    trace_codes: set[str] = set()
+
+    for clause in clauses:
+        nc = _norm(clause)
+        is_trace = any(tp in nc for tp in trace_phrases)
+        for al in taxonomy["allergens"]:
+            code = al["code"]
+            if any(
+                re.search(rf"{re.escape(neg)}\s*(?:de\s+)?{re.escape(_norm(t))}(?![a-z0-9])", nc)
+                for neg in neg_phrases
+                for t in al["direct_terms"]
+            ):
+                continue
+            terms = [d["term"] for d in al.get("hidden_derivatives", [])] + al.get("direct_terms", [])
+            if any(re.search(rf"(?<![a-z0-9]){re.escape(_norm(t))}(?![a-z0-9])", nc) for t in terms):
+                if is_trace:
+                    trace_codes.add(code)
+                else:
+                    direct_codes.add(code)
+
+    trace_codes -= direct_codes
+    return direct_codes, trace_codes
 
 OFF_TAG_TO_MINSAL: dict[str, str] = {
     "en:gluten": "gluten",
@@ -265,7 +300,7 @@ def load_sqlite_scans(db_path: Path, label_list: list[str]) -> list[dict]:
     return out
 
 
-def fetch_openfoodfacts_chile(limit: int, label_list: list[str]) -> list[dict]:
+def fetch_openfoodfacts_chile(limit: int, label_list: list[str], taxonomy: dict) -> list[dict]:
     """
     Descarga listas reales de ingredientes de productos en Chile desde Open Food Facts
     y combina las etiquetas oficiales de OFF con nuestra taxonomía curada MINSAL.
@@ -326,13 +361,9 @@ def fetch_openfoodfacts_chile(limit: int, label_list: list[str]) -> list[dict]:
                     trace_codes.add(mapped)
 
             # Enriquecer con la taxonomía curada MINSAL (captura derivados ocultos no etiquetados en OFF)
-            tax_findings, _ = analyze_text_with_taxonomy(raw_text, user_allergen_codes=set())
-            for f in tax_findings:
-                if f.category in ("directo", "derivado_oculto"):
-                    direct_codes.add(f.allergen_code)
-                    trace_codes.discard(f.allergen_code)
-                elif f.category == "traza" and f.allergen_code not in direct_codes:
-                    trace_codes.add(f.allergen_code)
+            tax_direct, tax_trace = _match_taxonomy_standalone(raw_text, taxonomy)
+            direct_codes |= tax_direct
+            trace_codes = (trace_codes | tax_trace) - direct_codes
 
             y = [0] * len(label_list)
             for c in direct_codes:
@@ -382,7 +413,7 @@ def main() -> None:
     label_list = build_label_list(taxonomy)
 
     data = generate_synthetic_examples(taxonomy, args.samples, args.seed)
-    off_rows = fetch_openfoodfacts_chile(args.openfoodfacts, label_list)
+    off_rows = fetch_openfoodfacts_chile(args.openfoodfacts, label_list, taxonomy)
     real_rows = load_sqlite_scans(args.sqlite_db, label_list)
     data.extend(off_rows)
     data.extend(real_rows)
