@@ -391,18 +391,18 @@ def build_presentation() -> None:
     set_bg(s4, BG_LIGHT)
     add_header(
         s4,
-        "Criterio 3.1.3 · Arquitectura Técnica",
-        "Pipeline controlado de IA con Guardrail Sanitario",
-        "Stack del MVP: React + Tailwind CSS  |  Python + FastAPI + SQLite (SQLAlchemy + bcrypt)  |  OpenCV + Gemini Flash (JSON).",
+        "Criterio 3.1.3 · Arquitectura Híbrida (Nivel 2)",
+        "Pipeline en cascada: IA local primero, Gemini solo como respaldo",
+        "Stack: React + Tailwind  |  FastAPI + SQLite (bcrypt)  |  OpenCV + PaddleOCR ONNX + BETO ONNX (U. de Chile) + Fallback Gemini.",
     )
 
     steps = [
-        ("1. Captura Web/Móvil", "React + Tailwind\nFoto directa o archivo\nPerfil seudonimizado", CHARCOAL),
-        ("2. OpenCV", "Nitidez (Laplaciano)\nBrillo + Contraste\nMejora CLAHE", INACAP_RED_DARK),
-        ("3. Guardrail Pre", "Si borrosa/oscura:\nBLOQUEA sin adivinar\ny pide nueva foto", INACAP_RED),
-        ("4. Gemini Flash", "Structured Outputs\nJSON estricto +\nconfianza ≥ 65%", CHARCOAL),
-        ("5. Taxonomía MINSAL", "14 alérgenos Chile +\nderivados ocultos +\nnegaciones y trazas", EMERALD),
-        ("6. Semáforo + BD", "Veredicto explicable\nSQLite + latencia ms\nReporte de errores", INACAP_RED),
+        ("1. Captura Web/Móvil", "React + Tailwind\nFoto directa o archivo\nModal de progreso", CHARCOAL),
+        ("2. OpenCV + Guardrail", "Nitidez, brillo y CLAHE\nSi borrosa/oscura:\nBLOQUEA sin adivinar", INACAP_RED),
+        ("3. PaddleOCR ONNX", "DBNet + SVTR en CPU\nLee envases curvos,\ncolor y rotación 90°", INACAP_RED_DARK),
+        ("4. BETO ONNX", "Transformer español\nFine-tuned 28 clases\n0 llamadas a API", EMERALD),
+        ("5. Fallback Gemini", "Solo si confianza\nOCR local < 65%:\nJSON estricto", CHARCOAL),
+        ("6. Taxonomía + BD", "14 alérgenos MINSAL\nSemáforo explicable\nSQLite + feedback", INACAP_RED),
     ]
 
     for i, (st_title, st_body, col) in enumerate(steps):
@@ -450,8 +450,8 @@ def build_presentation() -> None:
         "Persistencia y Privacidad por Diseño",
         [
             "Cuentas seudonimizadas (solo alias, sin RUT ni nombre real) con hash bcrypt y JWT.",
-            "SQLite + SQLAlchemy guarda: perfil, historial, veredicto, confianza, latencia (ms) y feedback de errores.",
-            "Claves API aisladas en .env (nunca subidas al repositorio Git).",
+            "SQLite + SQLAlchemy guarda: perfil, historial, motor usado (local vs fallback), confianza, latencia (ms) y feedback.",
+            "Claves API aisladas en .env; en modo local las fotos no salen del servidor.",
         ],
         accent=CHARCOAL,
         body_size=12.5,
@@ -463,10 +463,10 @@ def build_presentation() -> None:
         4.65,
         5.8,
         2.05,
-        "¿Por qué esta arquitectura?",
+        "¿Por qué arquitectura híbrida en cascada?",
         [
-            "Doble capa de seguridad: Gemini aporta comprensión semántica y la taxonomía local MINSAL garantiza cobertura determinista de derivados químicos.",
-            "Guardrail pre y post-extracción: ante baja nitidez o confianza < 65%, nunca adivina un 'Apto' falso.",
+            "Reduce drásticamente costos y dependencia de APIs externas: PaddleOCR ONNX + BETO ONNX resuelven etiquetas nítidas en CPU (~2–3 s).",
+            "Doble capa de seguridad: BETO entiende contexto/negaciones y la taxonomía local MINSAL verifica derivados químicos determinísticamente.",
         ],
         accent=INACAP_RED,
         body_size=12.5,
@@ -487,9 +487,9 @@ def build_presentation() -> None:
     )
 
     demo_steps = [
-        ("1. Perfil seudonimizado", "Crear alias (sin RUT), activar alergias (ej. Leche y Gluten) y configurar sensibilidad a trazas.", CHARCOAL),
-        ("2. Envase real → Derivado oculto", "Subir foto de ingredientes reales: ver semáforo NO APTO destacando derivados ocultos en < 10 s.", INACAP_RED),
-        ("3. Guardrail sanitario", "Subir foto borrosa o cara frontal sin ingredientes: el sistema BLOQUEA y pide repetir captura.", AMBER),
+        ("1. Perfil seudonimizado", "Crear alias (sin RUT), activar alergias/intolerancias con código de color y modo estricto en trazas.", CHARCOAL),
+        ("2. Envase real → IA 100% local", "Subir foto de ingredientes: modal en vivo de las 4 etapas + semáforo resuelto con paddleocr-onnx + beto-onnx.", INACAP_RED),
+        ("3. Guardrail sanitario / Fallback", "Foto borrosa: BLOQUEA sin adivinar. Foto difícil con brillo/curva: escala automáticamente a Gemini fallback.", AMBER),
         ("4. Historial y Feedback MLOps", "Revisar registro persistido en SQLite, usar 'Reportar error' y mostrar la pestaña Métricas.", EMERALD),
     ]
     for i, (t, d, col) in enumerate(demo_steps):
@@ -504,7 +504,7 @@ def build_presentation() -> None:
     planb.fill.fore_color.rgb = INACAP_RED_SOFT
     planb.line.color.rgb = INACAP_RED
     pb_p = planb.text_frame.paragraphs[0]
-    pb_p.text = "Plan B de contingencia (rúbrica Fase 3): video de respaldo (< 2 min) + modo offline local verificable si falla la red del aula."
+    pb_p.text = "Plan B de contingencia (rúbrica Fase 3): video de respaldo (< 2 min) + motor 100% offline (PaddleOCR ONNX + BETO ONNX) si falla internet."
     pb_p.font.name = "Calibri"
     pb_p.font.size = Pt(13)
     pb_p.font.bold = True
@@ -521,24 +521,24 @@ def build_presentation() -> None:
     add_header(
         s6,
         "Criterio 3.1.3 · Evaluación del Modelo",
-        "Resultados cuantitativos sobre Golden Dataset",
-        "Script reproducible (evaluation/run_evaluation.py) evaluado sobre 25–30 envases etiquetados (ground truth).",
+        "Resultados cuantitativos: BETO v2 (ONNX) y Golden Dataset",
+        "BETO entrenado con 2.080 etiquetas (curadas + Open Food Facts Chile) con BCEWithLogitsLoss(pos_weight) + evaluación reproducible.",
     )
 
     rows, cols = 5, 4
     tbl_shape = s6.shapes.add_table(rows, cols, Inches(0.7), Inches(2.15), Inches(11.9), Inches(2.55))
     tbl = tbl_shape.table
     tbl.columns[0].width = Inches(3.8)
-    tbl.columns[1].width = Inches(2.3)
-    tbl.columns[2].width = Inches(2.8)
-    tbl.columns[3].width = Inches(3.0)
+    tbl.columns[1].width = Inches(2.1)
+    tbl.columns[2].width = Inches(3.1)
+    tbl.columns[3].width = Inches(2.9)
 
-    headers = ["Métrica evaluada", "Meta Fase 1", "Baseline Taxonomía (25 casos)", "Fotos Reales (actualizar)"]
+    headers = ["Métrica evaluada", "Meta Fase 1", "BETO v2 Validación (312 casos)", "Pipeline / Golden Dataset"]
     data = [
-        ["Recall en alérgenos (sensibilidad)", "≥ 90%", "100.0% (0 falsos negativos)", "[Completar tras corrida real]"],
-        ["Accuracy global del semáforo", "≥ 85%", "96.0% (24/25 aciertos)", "[Completar tras corrida real]"],
-        ["Tiempo promedio de respuesta", "< 10.0 s", "0.47 s (469 ms)", "[Completar tras corrida real]"],
-        ["Pruebas automatizadas (pytest)", "100% pass", "6/6 unitarias + integración API", "Guardrail + taxonomía + API"],
+        ["Recall en alérgenos (sensibilidad)", "≥ 90%", "97.1% micro / 97.5% macro", "100.0% baseline (25 casos)"],
+        ["Accuracy / F1 global", "≥ 85%", "91.8% F1 (87.1% precisión)", "96.0% semáforo (24/25)"],
+        ["Tiempo promedio de respuesta", "< 10.0 s", "~0.6–0.9 s inferencia BETO CPU", "~2.0–2.5 s local (0 API)"],
+        ["Pruebas automatizadas (pytest)", "100% pass", "8/8 unitarias + cascada + API", "Guardrail + PaddleOCR + BETO"],
     ]
 
     for c, h in enumerate(headers):
@@ -572,10 +572,10 @@ def build_presentation() -> None:
         4.95,
         11.9,
         1.75,
-        "¿Por qué priorizamos Recall sobre Precisión?",
+        "Hallazgo real de entrenamiento e ingeniería (MLOps en acción)",
         [
-            "En alergias alimentarias, un Falso Negativo (decir 'Apto' cuando hay caseinato o maní) puede causar una urgencia médica, mientras que un Falso Positivo solo genera una revisión manual adicional.",
-            "La matriz de confusión (APTO / PRECAUCIÓN / NO APTO / BLOQUEADO) se visualiza directamente en la pestaña 'Métricas' de la aplicación.",
+            "En la primera corrida (4 épocas sin pesos), el desbalance 1:10 en 28 clases hundía las probabilidades (~7.5%). Al aplicar BCEWithLogitsLoss(pos_weight≈9.9x) y 8 épocas en Colab GPU T4, el Recall saltó a 97.1%.",
+            "Priorizamos Recall sobre Precisión: un Falso Negativo tiene riesgo clínico; un Falso Positivo solo invita a una revisión rápida.",
         ],
         accent=INACAP_RED,
         body_size=13,
@@ -591,8 +591,8 @@ def build_presentation() -> None:
     add_header(
         s7,
         "Criterio 3.1.4 · Ciclo de Vida y MLOps",
-        "Cómo se mantiene y evoluciona AllerScan AI en el tiempo",
-        "El modelo no es un archivo estático: versionamos artefactos, monitoreamos producción y definimos gatillos claros.",
+        "Cómo se entrena, versiona y mantiene AllerScan AI en el tiempo",
+        "El modelo no es un archivo estático: destilamos escaneos reales, re-entrenamos BETO en Colab y exportamos ONNX.",
     )
 
     add_card(
@@ -603,11 +603,11 @@ def build_presentation() -> None:
         4.55,
         "1. Versionado Auditable",
         [
-            "Código y API versionados en Git (SemVer).",
-            "Taxonomía MINSAL versionada en JSON (taxonomy_version).",
-            "Prompts versionados (PROMPT_VERSION) junto al esquema JSON.",
-            "Golden dataset congelado por versión + historial de reportes.",
-            "Cada escaneo en SQLite guarda qué versión produjo el veredicto.",
+            "Código, API y scripts ML en Git (SemVer).",
+            "Taxonomía MINSAL (taxonomy_version) y prompts (PROMPT_VERSION).",
+            "Dataset real versionado (Open Food Facts Chile) + Golden Dataset.",
+            "Artefacto BETO ONNX (model.onnx + labels.json con métricas).",
+            "Cada escaneo en SQLite guarda motor, versión y confianza.",
         ],
         accent=INACAP_RED,
         body_size=12.5,
@@ -619,12 +619,12 @@ def build_presentation() -> None:
         2.1,
         3.8,
         4.55,
-        "2. Monitoreo y Gatillos",
+        "2. Monitoreo y Re-entrenamiento",
         [
-            "Monitoreamos: latencia media, confianza OCR, tasa de bloqueos Guardrail y reportes de error (scan_feedback).",
-            "Gatillo crítico: ≥ 1 falso negativo confirmado → actualizar taxonomía/prompt y re-evaluar.",
-            "Gatillo métrica: Recall < 90% o Accuracy < 85% tras cambio de modelo → recalibrar o rollback.",
-            "Gatillo UX: bloqueos > 25% o latencia > 8 s → recalibrar umbrales OpenCV.",
+            "Monitoreamos: tasa de resolución local vs fallback Gemini, latencia, confianza OCR y reportes (scan_feedback).",
+            "Gatillo crítico: ≥ 1 falso negativo confirmado → actualizar taxonomía/dataset y re-entrenar BETO en Colab.",
+            "Destilación continua: build_dataset.py incorpora automáticamente los escaneos exitosos de SQLite.",
+            "Gatillo UX: tasa de fallback > 30% → ajustar preprocesamiento o re-calibrar umbral OCR.",
         ],
         accent=CHARCOAL,
         body_size=12.5,
@@ -638,10 +638,10 @@ def build_presentation() -> None:
         4.55,
         "3. Roles Técnicos",
         [
-            "Ingeniero ML / IA: mantiene pipeline OpenCV + Gemini, prompts, umbrales del guardrail y evaluación.",
-            "Ingeniero de Datos: cura el golden dataset, audita feedback y actualiza sinónimos MINSAL.",
+            "Ingeniero ML / IA: fine-tuning de BETO, exportación ONNX, calibración de pos_weight, PaddleOCR y guardrail.",
+            "Ingeniero de Datos: cura Open Food Facts Chile, audita scan_feedback y actualiza derivados MINSAL.",
             "Desarrollador Full-Stack: mantiene React/Tailwind, FastAPI, seguridad bcrypt y BD.",
-            "DevOps / MLOps: CI/CD (pytest + evaluación), secretos (.env/vault), respaldos y alertas.",
+            "DevOps / MLOps: CI/CD (pytest + run_evaluation.py), secretos (.env), artefactos ONNX y alertas.",
         ],
         accent=INACAP_RED_DARK,
         body_size=12.5,
@@ -669,9 +669,9 @@ def build_presentation() -> None:
         4.55,
         "Riesgos y Limitaciones Encontradas",
         [
-            "Calidad de captura real: reflejos metálicos, pliegues o letras borrosas pueden ocultar ingredientes → Mitigación: Guardrail OpenCV + umbral de confianza (bloquea en vez de adivinar).",
-            "Falsos negativos en aditivos nuevos o extranjeros no listados aún → Mitigación: botón 'Reportar error' en la app + actualización continua de taxonomía MINSAL.",
-            "Dependencia de conectividad y cuotas de API externa (Gemini) → Mitigación: compresión previa con OpenCV, caché y modo respaldo offline para contingencia.",
+            "Calidad de captura real: reflejos metálicos, pliegues o fotos muy borrosas → Mitigación: Guardrail OpenCV (bloquea sin adivinar) + PaddleOCR neuronal con rotación 90°.",
+            "Falsos negativos en aditivos nuevos o extranjeros → Mitigación: doble capa (BETO + taxonomía MINSAL) y botón 'Reportar error' que alimenta el re-entrenamiento.",
+            "Costos y dependencia de APIs externas (Gemini) → Mitigación implementada: cascada local PaddleOCR ONNX + BETO ONNX en CPU; Gemini solo actúa como fallback.",
             "No reemplaza criterio médico: herramienta de apoyo informativo para el consumidor.",
         ],
         accent=INACAP_RED,
