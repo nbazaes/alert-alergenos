@@ -36,7 +36,8 @@ evaluation/reports/*.md
 ml/checkpoints/
 ml/artifacts/
 ml/tessdata/
-ml/data/*.jsonl
+ml/data/train.jsonl
+ml/data/val.jsonl
 
 # OS / IDE / Local design tooling
 .DS_Store

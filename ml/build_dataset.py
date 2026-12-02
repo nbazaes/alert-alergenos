@@ -19,6 +19,7 @@ import json
 import random
 import re
 import sqlite3
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -328,11 +329,18 @@ def fetch_openfoodfacts_chile(limit: int, label_list: list[str], taxonomy: dict)
             url,
             headers={"User-Agent": "AllerScanAI/1.0 (TI2082 Academic Project - Chile)"},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            print(f"[OpenFoodFacts] Aviso en página {page}: {exc}")
+        payload = None
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                break
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                wait_s = 2.0 * (attempt + 1)
+                print(f"[OpenFoodFacts] Aviso en página {page} (intento {attempt + 1}/3): {exc}")
+                if attempt < 2:
+                    time.sleep(wait_s)
+        if payload is None:
             break
 
         products = payload.get("products") or []
@@ -386,8 +394,19 @@ def fetch_openfoodfacts_chile(limit: int, label_list: list[str], taxonomy: dict)
                 break
 
         page += 1
+        time.sleep(1.5)
 
     return collected
+
+
+def load_cached_openfoodfacts(cache_path: Path) -> list[dict]:
+    if not cache_path.exists():
+        return []
+    return [
+        json.loads(line)
+        for line in cache_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
 
 def main() -> None:
@@ -398,6 +417,17 @@ def main() -> None:
         type=int,
         default=0,
         help="Cantidad de etiquetas reales de productos chilenos a descargar desde Open Food Facts",
+    )
+    parser.add_argument(
+        "--off-cache",
+        type=Path,
+        default=OUT_DIR / "openfoodfacts_chile.jsonl",
+        help="Archivo JSONL predescargado de Open Food Facts Chile (se reutiliza automáticamente si existe)",
+    )
+    parser.add_argument(
+        "--refresh-off",
+        action="store_true",
+        help="Forzar descarga nueva desde Open Food Facts y sobrescribir el caché",
     )
     parser.add_argument("--val-ratio", type=float, default=0.15, help="Fracción de validación")
     parser.add_argument("--seed", type=int, default=42)
@@ -413,7 +443,19 @@ def main() -> None:
     label_list = build_label_list(taxonomy)
 
     data = generate_synthetic_examples(taxonomy, args.samples, args.seed)
-    off_rows = fetch_openfoodfacts_chile(args.openfoodfacts, label_list, taxonomy)
+    off_rows: list[dict] = []
+    if args.off_cache.exists() and not args.refresh_off:
+        off_rows = load_cached_openfoodfacts(args.off_cache)
+        if args.openfoodfacts > 0:
+            off_rows = off_rows[: args.openfoodfacts]
+    elif args.openfoodfacts > 0:
+        off_rows = fetch_openfoodfacts_chile(args.openfoodfacts, label_list, taxonomy)
+        if off_rows:
+            args.off_cache.parent.mkdir(parents=True, exist_ok=True)
+            with open(args.off_cache, "w", encoding="utf-8") as f:
+                for row in off_rows:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"Caché OpenFoodFacts guardado en: {args.off_cache} ({len(off_rows)} productos)")
     real_rows = load_sqlite_scans(args.sqlite_db, label_list)
     data.extend(off_rows)
     data.extend(real_rows)
