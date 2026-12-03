@@ -86,6 +86,8 @@ def analyze_text_with_taxonomy(
 
     for clause in clauses:
         norm_clause = normalize_text(clause)
+        # "nuez moscada" es una especia (Myristica fragrans), no un fruto seco alergénico
+        norm_clause_for_match = re.sub(r"\bnuez\s+moscada\b", "especia_moscada", norm_clause)
         is_trace_clause = any(tp in norm_clause for tp in trace_phrases)
 
         for allergen in taxonomy["allergens"]:
@@ -123,7 +125,7 @@ def analyze_text_with_taxonomy(
             # 2) Buscar derivados químicos ocultos primero (más específicos)
             for deriv in allergen.get("hidden_derivatives", []):
                 term_norm = normalize_text(deriv["term"])
-                match = _term_pattern(term_norm).search(norm_clause)
+                match = _term_pattern(term_norm).search(norm_clause_for_match)
                 if match:
                     category = "traza" if is_trace_clause else "derivado_oculto"
                     key = (code, category, term_norm)
@@ -149,7 +151,7 @@ def analyze_text_with_taxonomy(
             # 3) Buscar términos directos
             for term in allergen.get("direct_terms", []):
                 term_norm = normalize_text(term)
-                match = _term_pattern(term_norm).search(norm_clause)
+                match = _term_pattern(term_norm).search(norm_clause_for_match)
                 if match:
                     category = "traza" if is_trace_clause else "directo"
                     key = (code, category, term_norm)

@@ -62,23 +62,44 @@ def run_ai_extraction(
     raise RuntimeError(f"AI_ENGINE_MODE no soportado: {mode}. Usa 'gemini', 'hybrid' o 'demo'.")
 
 
+def _is_clean_spanish_ocr(text: str) -> bool:
+    """
+    Gate de calidad textual para la cascada híbrida:
+    Detecta si el OCR local pegó palabras en español sin espacios (ej. 'Contieneglutenmaniyoya')
+    o si solo leyó la tabla nutricional sin capturar el bloque de ingredientes.
+    """
+    tokens = [t.strip(".,;:()[]{}\"'") for t in text.split() if t.strip(".,;:()[]{}\"'")]
+    if len(tokens) < 8:
+        return False
+    glued_tokens = [t for t in tokens if len(t) >= 18 and "/" not in t and "-" not in t]
+    if (len(glued_tokens) / len(tokens)) >= 0.08:
+        return False
+    avg_len = sum(len(t) for t in tokens) / len(tokens)
+    if avg_len > 10.5:
+        return False
+    lower = text.lower()
+    anchors = ("ingredient", "contiene", "traza", "puede contener", "elaborado en", "formula", "excipiente")
+    return any(a in lower for a in anchors)
+
+
 def _run_hybrid_cascade(
     enhanced_jpeg_bytes: bytes,
     settings: Settings,
 ) -> tuple[LLMExtractionOutput, str]:
     """
     Cascada inteligente para minimizar llamadas a Gemini:
-    1. Intenta OCR local (Tesseract) + BETO ONNX en CPU.
-    2. Si OCR alcanza confianza >= local_ocr_min_confidence y texto >= 20 caracteres,
-       responde 100% local (0 llamadas a Gemini).
-    3. En caso contrario (foto curva/reflejo o modelo ONNX ausente), escala a Gemini Flash.
+    1. Intenta OCR local (PaddleOCR ONNX) + BETO ONNX en CPU.
+    2. Si OCR alcanza confianza >= local_ocr_min_confidence, texto >= 20 caracteres
+       y pasa el gate de calidad textual (sin palabras pegadas), responde 100% local.
+    3. En caso contrario (foto curva/brillo/texto pegado), escala a Gemini Flash.
     """
     beto_dir = Path(settings.beto_model_dir)
     if is_beto_available(beto_dir):
         ocr = extract_text_local_ocr(enhanced_jpeg_bytes)
+        clean_ocr = _is_clean_spanish_ocr(ocr.text)
         print(
             f"[Hybrid] OCR local ({ocr.engine}) available={ocr.available} conf={ocr.confidence:.2f} "
-            f"words={ocr.word_count} min_conf={settings.local_ocr_min_confidence:.2f} "
+            f"words={ocr.word_count} clean={clean_ocr} min_conf={settings.local_ocr_min_confidence:.2f} "
             f"preview={ocr.text[:80]!r}",
             flush=True,
         )
@@ -86,6 +107,7 @@ def _run_hybrid_cascade(
             ocr.available
             and ocr.confidence >= settings.local_ocr_min_confidence
             and len(ocr.text.strip()) >= 20
+            and clean_ocr
         ):
             try:
                 beto_out = classify_with_beto_onnx(

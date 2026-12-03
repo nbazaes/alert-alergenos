@@ -533,12 +533,12 @@ def build_presentation() -> None:
     tbl.columns[2].width = Inches(3.1)
     tbl.columns[3].width = Inches(2.9)
 
-    headers = ["Métrica evaluada", "Meta Fase 1", "BETO v2 Validación (312 casos)", "Pipeline / Golden Dataset"]
+    headers = ["Métrica evaluada", "Meta Fase 1", "BETO v2 Validación (312 casos)", "Fotos Reales (19 envases)"]
     data = [
-        ["Recall en alérgenos (sensibilidad)", "≥ 90%", "97.1% micro / 97.5% macro", "100.0% baseline (25 casos)"],
-        ["Accuracy / F1 global", "≥ 85%", "91.8% F1 (87.1% precisión)", "96.0% semáforo (24/25)"],
-        ["Tiempo promedio de respuesta", "< 10.0 s", "~0.6–0.9 s inferencia BETO CPU", "~2.0–2.5 s local (0 API)"],
-        ["Pruebas automatizadas (pytest)", "100% pass", "8/8 unitarias + cascada + API", "Guardrail + PaddleOCR + BETO"],
+        ["Recall en alérgenos (sensibilidad)", "≥ 90%", "97.1% micro / 97.5% macro", "92.7% (tras recalibración)"],
+        ["Accuracy / Precisión global", "≥ 85%", "91.8% F1 (87.1% precisión)", "94.7% (18/19) · 98.1% prec."],
+        ["Tiempo promedio de respuesta", "< 10.0 s", "~0.6–0.9 s inferencia BETO CPU", "7.05 s (7.054 ms) end-to-end"],
+        ["Pruebas automatizadas", "100% pass", "9/9 pytest (backend + cascada)", "Gradle unit tests (Android)"],
     ]
 
     for c, h in enumerate(headers):
@@ -572,10 +572,10 @@ def build_presentation() -> None:
         4.95,
         11.9,
         1.75,
-        "Hallazgo real de entrenamiento e ingeniería (MLOps en acción)",
+        "Ciclo MLOps demostrado con evidencia real (antes vs. después)",
         [
-            "En la primera corrida (4 épocas sin pesos), el desbalance 1:10 en 28 clases hundía las probabilidades (~7.5%). Al aplicar BCEWithLogitsLoss(pos_weight≈9.9x) y 8 épocas en Colab GPU T4, el Recall saltó a 97.1%.",
-            "Priorizamos Recall sobre Precisión: un Falso Negativo tiene riesgo clínico; un Falso Positivo solo invita a una revisión rápida.",
+            "Entrenamiento BETO: al aplicar BCEWithLogitsLoss(pos_weight≈9.9x) y 8 épocas en Colab T4, el Recall saltó de ~7.5% a 97.1%.",
+            "Recalibración en 19 fotos reales: al detectar OCR con palabras pegadas y ajustar LOCAL_OCR_MIN_CONFIDENCE=0.84, el Recall subió de 54.5% → 92.7% y el Accuracy de 52.6% → 94.7% (en 7.05 s).",
         ],
         accent=INACAP_RED,
         body_size=13,

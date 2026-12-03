@@ -27,10 +27,12 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 
-# Evaluation generated reports (keep templates)
+# Evaluation generated reports and local real photos (keep templates)
 evaluation/reports/*.json
 evaluation/reports/*.md
 !evaluation/reports/.gitkeep
+evaluation/images/*
+!evaluation/images/.gitkeep
 
 # ML large artifacts & checkpoints (train/export locally or via Colab)
 ml/checkpoints/

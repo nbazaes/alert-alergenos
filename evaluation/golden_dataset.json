@@ -1,0 +1,211 @@
+[
+  {
+    "case_id": "REAL-01",
+    "product_name": "Jugo en polvo Melón Tuna (Cuisine & Co / Cencosud)",
+    "image_path": "evaluation/images/1796268974990.jpg",
+    "user_profile": ["gluten", "leche"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Maltodextrina, ácido cítrico, sabor melón tuna idéntico al natural, colorantes naturales (clorofilas de cobre, curcumina), aspartamo, acesulfamo K, citrato de sodio, sucralosa, goma arábiga, dióxido de titanio, fosfato tricálcico. Puede contener trazas de gluten, huevo, frutos secos, maní, leche, productos lácteos, soya y subproductos.",
+    "expected_allergens": [],
+    "expected_traces": ["gluten", "huevo", "frutos_secos", "mani", "leche", "soya"],
+    "expected_verdict": "PRECAUCION_TRAZAS"
+  },
+  {
+    "case_id": "REAL-02",
+    "product_name": "Manjar Sin Lactosa (Cencosud / Langer)",
+    "image_path": "evaluation/images/1796268974997.jpg",
+    "user_profile": ["leche"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Leche parcialmente descremada reconstituida, azúcar, sólidos lácteos, jarabe de glucosa, carragenina, mono y diglicéridos de ácidos grasos, sorbato de potasio, bicarbonato de potasio, lactasa, dióxido de titanio. Contiene Leche. Procesado en líneas que también procesan sulfitos.",
+    "expected_allergens": ["leche"],
+    "expected_traces": ["sulfitos"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-03",
+    "product_name": "Pasta Lasagna 9 Porciones (rotada 90°)",
+    "image_path": "evaluation/images/1796268975004.jpg",
+    "user_profile": ["gluten", "huevo"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Sémola de trigos duros seleccionados, niacina, hierro (sulfato ferroso), tiamina y Riboflavina. Contiene Gluten. Elaborado en una planta donde se produce pasta al huevo.",
+    "expected_allergens": ["gluten"],
+    "expected_traces": ["huevo"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-04",
+    "product_name": "Suero Oral Rehidratante Manzana",
+    "image_path": "evaluation/images/1796268975012.jpg",
+    "user_profile": ["gluten", "leche", "mani"],
+    "strict_traces": false,
+    "reference_text": "Fórmula: Dextrosa Monohidratada, Cloruro de Sodio, Citrato de Sodio, Cloruro de Potasio, Gluconato de Zinc. Excipientes: acesulfamo de potasio, sucralosa, sabor manzana, color café caramelo, ácido cítrico y agua purificada.",
+    "expected_allergens": [],
+    "expected_traces": [],
+    "expected_verdict": "APTO"
+  },
+  {
+    "case_id": "REAL-05",
+    "product_name": "Leche Purita Fortificada (PNAC / Prolesur)",
+    "image_path": "evaluation/images/1796268975019.jpg",
+    "user_profile": ["leche"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Leche en polvo entera, leche en polvo descremada, mezcla de minerales (maltodextrina, hierro, zinc, cobre) y mezcla de vitaminas (maltodextrina, vitamina C y vitamina D3). Contiene: Leche.",
+    "expected_allergens": ["leche"],
+    "expected_traces": [],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-06",
+    "product_name": "Atún en Aceite de Soya (Cencosud)",
+    "image_path": "evaluation/images/1796268975029.jpg",
+    "user_profile": ["pescado"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Atún, aceite refinado de soya, agua y sal. Contiene pescado.",
+    "expected_allergens": ["pescado", "soya"],
+    "expected_traces": [],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-07",
+    "product_name": "Cereal Infantil de Arroz Eaty",
+    "image_path": "evaluation/images/1796268975038.jpg",
+    "user_profile": ["leche", "soya"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Harina de arroz 60%, harina de garbanzos 29%, jugo de manzana concentrado 7.8%, carbonato de calcio / E170, harina de manzana 0.4%, harina de plátano 0.4%, saborizantes naturales, vitamina B1. Elaborado en líneas que también procesan soya y leche.",
+    "expected_allergens": [],
+    "expected_traces": ["soya", "leche"],
+    "expected_verdict": "PRECAUCION_TRAZAS"
+  },
+  {
+    "case_id": "REAL-08",
+    "product_name": "Bebida de Cebada Ecco (Nestlé)",
+    "image_path": "evaluation/images/1796268975047.jpg",
+    "user_profile": ["gluten"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Cebada tostada y caramelo. Contiene gluten.",
+    "expected_allergens": ["gluten"],
+    "expected_traces": [],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-09",
+    "product_name": "Salsa de Tomates Pomarola Italiana (Carozzi)",
+    "image_path": "evaluation/images/1796268975053.jpg",
+    "user_profile": ["gluten", "leche"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Agua, concentrado de tomates, sal, azúcar, carragenina, cebolla, sorbato de potasio, benzoato de sodio, ácido cítrico, orégano, ajo, pimienta. Producto elaborado en líneas que también procesan gluten, leche y soya.",
+    "expected_allergens": [],
+    "expected_traces": ["gluten", "leche", "soya"],
+    "expected_verdict": "PRECAUCION_TRAZAS"
+  },
+  {
+    "case_id": "REAL-10",
+    "product_name": "Manjar Tradicional Nestlé",
+    "image_path": "evaluation/images/1796268975059.jpg",
+    "user_profile": ["gluten", "mani"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Leche, azúcar, agar, bicarbonato de sodio, fosfato disódico. Contiene Leche.",
+    "expected_allergens": ["leche"],
+    "expected_traces": [],
+    "expected_verdict": "APTO"
+  },
+  {
+    "case_id": "REAL-11",
+    "product_name": "Pasta con Salsa Queso Cheddar (Carozzi)",
+    "image_path": "evaluation/images/1796268975065.jpg",
+    "user_profile": ["gluten", "leche"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Sémola de trigos seleccionados, sal, saborizante idéntico a natural, almidón de maíz, suero de leche, queso cheddar, manteca de palma, leche descremada en polvo, proteína concentrada de leche, lactosa, maltodextrina, ajo, cebolla, pimienta, ácido cítrico, ácido láctico, enzimas lácteas, nuez moscada, tartrazina, amarillo crepúsculo. Contiene gluten y leche. Elaborado en líneas que también procesan huevo, soya y sulfitos.",
+    "expected_allergens": ["gluten", "leche"],
+    "expected_traces": ["huevo", "soya", "sulfitos"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-12",
+    "product_name": "Crema UHT Tipo Chantilly (Tetra Pak)",
+    "image_path": "evaluation/images/1796268975072.jpg",
+    "user_profile": ["leche", "soya"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Agua, grasa vegetal totalmente hidrogenada (palmiste), azúcar, caseinato de sodio (leche), sal, jarabe de sorbitol, hidroxipropilcelulosa, lecitina de soya, estearoil lactilato de sodio, ésteres lácticos, fosfato disodio, bicarbonato de sodio y saborizante. CONTIENE DERIVADOS DE LECHE Y SOYA.",
+    "expected_allergens": ["leche", "soya"],
+    "expected_traces": [],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-13",
+    "product_name": "Helado Mega Frambuesa (Savory / Nestlé)",
+    "image_path": "evaluation/images/1796268975078.jpg",
+    "user_profile": ["leche", "soya"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Agua, chocolate de leche (leche entera en polvo, azúcar, aceite vegetal de palmiste, manteca de cacao, masa de cacao, cacao en polvo, lecitina de soya), azúcar, mantequilla, jarabe de glucosa, sólidos lácteos (permeado de leche en polvo y suero de leche en polvo), salsa de frambuesa, leche descremada en polvo. Contiene leche y soya. Puede contener gluten, huevo, nueces y productos derivados.",
+    "expected_allergens": ["leche", "soya"],
+    "expected_traces": ["gluten", "huevo", "frutos_secos"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-14",
+    "product_name": "Papas Kryzpo Crema y Cebolla (Tresmontes Lucchetti)",
+    "image_path": "evaluation/images/1796268975084.jpg",
+    "user_profile": ["leche"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Papas deshidratadas, aceite de maravilla alto oleico, harina de maíz, maltodextrina, almidón de papa, emulsificante, sal, dextrosa, cloruro de potasio, saborización (dextrosa, maltodextrina, sal, cebolla, perejil, ajo, suero de leche, glutamato monosódico, ácido cítrico, ácido láctico, dióxido de silicio). Este producto contiene derivados de leche. Puede contener trazas de gluten.",
+    "expected_allergens": ["leche"],
+    "expected_traces": ["gluten"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-15",
+    "product_name": "Galletas McKay Alteza",
+    "image_path": "evaluation/images/1796268975090.jpg",
+    "user_profile": ["gluten", "leche"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Azúcar, Harina de Trigo, Aceite de Palma Fraccionado e Hidrogenado, Aceite de Soya, Suero de Leche, Almidón de Maíz, Emulsionante (Lecitina de Soya), Leudantes, Colorantes, Saborizantes y Ácido Cítrico. Contiene: Gluten, Soya y Leche.",
+    "expected_allergens": ["gluten", "soya", "leche"],
+    "expected_traces": [],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-16",
+    "product_name": "Maní Salado con Miel Marco Polo (rotada 90°)",
+    "image_path": "evaluation/images/1796268975096.jpg",
+    "user_profile": ["mani", "gluten"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Maní, mezcla de aceite vegetal (maravilla, soya), sazonador (azúcar, almidón nativo de trigo, miel, sal, lecitina de soya), azúcar, jarabe de glucosa, aglutinante, sal. Contiene gluten, maní y soya. Puede contener trazas de leche, sulfitos, nueces y otros frutos secos.",
+    "expected_allergens": ["mani", "soya", "gluten"],
+    "expected_traces": ["leche", "sulfitos", "frutos_secos"],
+    "expected_verdict": "NO_APTO"
+  },
+  {
+    "case_id": "REAL-17",
+    "product_name": "Papas Fritas Sabor Orégano (PepsiCo)",
+    "image_path": "evaluation/images/1796268975101.jpg",
+    "user_profile": ["mani", "huevo"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Papas, aceite de girasol (TBHQ), preparado para snack sabor orégano (Maltodextrina, sal, dextrosa, glutamato monosódico, azúcar, dióxido de silicio amorfo, lactato de calcio, ortofosfato tricálcico). Puede contener trigo (gluten), leche y soya.",
+    "expected_allergens": [],
+    "expected_traces": ["gluten", "leche", "soya"],
+    "expected_verdict": "APTO"
+  },
+  {
+    "case_id": "REAL-18",
+    "product_name": "Papas Fritas Sabor Kétchup (PepsiCo)",
+    "image_path": "evaluation/images/1796268975106.jpg",
+    "user_profile": ["gluten"],
+    "strict_traces": false,
+    "reference_text": "INGREDIENTES: Papas, aceite de girasol (TBHQ), preparado para snack sabor kétchup (maltodextrina, sal, azúcar, saborizante natural, tomate en polvo, glutamato monosódico, sólidos de la leche, grasa de palma en polvo, glucosa, cebolla, pimienta, ácido cítrico, aceite de palma, ajo, ácido málico, rojo allura AC). Contiene sólidos de la leche (leche). Puede contener trigo (gluten) y soya.",
+    "expected_allergens": ["leche"],
+    "expected_traces": ["gluten", "soya"],
+    "expected_verdict": "PRECAUCION_TRAZAS"
+  },
+  {
+    "case_id": "REAL-19",
+    "product_name": "Maní Salado con Miel Marco Polo (vertical)",
+    "image_path": "evaluation/images/1796268975110.jpg",
+    "user_profile": ["leche", "sulfitos"],
+    "strict_traces": false,
+    "reference_text": "Ingredientes: Maní, mezcla de aceite vegetal (maravilla, soya), sazonador (azúcar, almidón nativo de trigo, miel, sal, lecitina de soya), azúcar, jarabe de glucosa, aglutinante, sal. Contiene gluten, maní y soya. Puede contener trazas de leche, sulfitos, nueces y otros frutos secos.",
+    "expected_allergens": ["mani", "soya", "gluten"],
+    "expected_traces": ["leche", "sulfitos", "frutos_secos"],
+    "expected_verdict": "PRECAUCION_TRAZAS"
+  }
+]

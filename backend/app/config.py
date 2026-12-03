@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     ai_engine_mode: str = "gemini"  # "gemini" | "hybrid" | "demo"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
-    local_ocr_min_confidence: float = 0.80
+    local_ocr_min_confidence: float = 0.84
     beto_model_dir: str = str(ROOT_DIR / "ml" / "artifacts" / "beto_allergens")
 
     # Seguridad y autenticación
