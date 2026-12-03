@@ -1,0 +1,694 @@
+{
+  "taxonomy_version": "1.0.0",
+  "regulatory_reference": "MINSAL Chile - Reglamento Sanitario de los Alimentos (RSA Art. 107) y estándar extendido de 14 alérgenos obligatorios",
+  "updated_at": "2026-12-01",
+  "trace_phrases": [
+    "puede contener",
+    "puede contener trazas de",
+    "trazas de",
+    "elaborado en lineas que tambien procesan",
+    "elaborado en líneas que también procesan",
+    "fabricado en equipos que procesan",
+    "procesado en instalaciones que manipulan",
+    "contaminacion cruzada",
+    "contaminación cruzada",
+    "contiene trazas",
+    "cadena de suministro",
+    "compartir cadena",
+    "comparte cadena",
+    "compartir linea",
+    "compartir línea",
+    "comparte linea",
+    "comparte línea",
+    "misma linea",
+    "misma línea",
+    "misma planta",
+    "mismo equipo",
+    "en instalaciones donde",
+    "en lineas donde",
+    "en líneas donde"
+  ],
+  "negation_phrases": [
+    "libre de",
+    "sin ",
+    "0% ",
+    "no contiene",
+    "exento de",
+    "apto para celiacos",
+    "apto para celíacos",
+    "gluten free",
+    "lactose free",
+    "dairy free",
+    "sin trazas de"
+  ],
+  "allergens": [
+    {
+      "code": "gluten",
+      "name_es": "Cereales con gluten",
+      "description_es": "Trigo, cebada, centeno, avena contaminada y derivados con gluten.",
+      "direct_terms": [
+        "gluten",
+        "trigo",
+        "harina de trigo",
+        "cebada",
+        "centeno",
+        "avena",
+        "espelta",
+        "kamut",
+        "triticale",
+        "semola",
+        "sémola",
+        "cuscus",
+        "cuscús",
+        "bulgur"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "extracto de malta",
+          "explanation_es": "Derivado de cebada malteada; contiene gluten."
+        },
+        {
+          "term": "malta",
+          "explanation_es": "Suele provenir de cebada; contiene gluten salvo certificación libre de gluten."
+        },
+        {
+          "term": "harina malteada",
+          "explanation_es": "Harina obtenida de cereales malteados (cebada/trigo)."
+        },
+        {
+          "term": "proteina vegetal hidrolizada",
+          "explanation_es": "Puede derivar de trigo o soya si no especifica su origen botánico."
+        },
+        {
+          "term": "almidon de trigo",
+          "explanation_es": "Almidón derivado del trigo que puede contener trazas o residuos de gluten."
+        },
+        {
+          "term": "seitan",
+          "explanation_es": "Preparado elaborado directamente con gluten de trigo."
+        },
+        {
+          "term": "germen de trigo",
+          "explanation_es": "Fracción del grano de trigo con presencia de gluten."
+        },
+        {
+          "term": "salvado de trigo",
+          "explanation_es": "Cáscara del grano de trigo con gluten."
+        },
+        {
+          "term": "jarabe de malta",
+          "explanation_es": "Endulzante derivado de cebada."
+        },
+        {
+          "term": "levadura de cerveza",
+          "explanation_es": "Frecuentemente cultivada sobre cebada malteada."
+        }
+      ]
+    },
+    {
+      "code": "leche",
+      "name_es": "Leche y derivados (incl. lactosa)",
+      "description_es": "Leche de vaca/cabra/oveja, proteínas lácteas (APLV) y lactosa.",
+      "direct_terms": [
+        "leche",
+        "leche entera",
+        "leche descremada",
+        "leche en polvo",
+        "lactosa",
+        "lacteos",
+        "lácteos",
+        "lacteo",
+        "lácteo",
+        "crema de leche",
+        "nata",
+        "mantequilla",
+        "queso",
+        "yogurt",
+        "yogur",
+        "manjar",
+        "dulce de leche",
+        "leche condensada"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "caseinato de sodio",
+          "explanation_es": "Proteína láctea derivada de la caseína; riesgosa en alergia a la proteína de la leche (APLV)."
+        },
+        {
+          "term": "caseinato de calcio",
+          "explanation_es": "Sal de caseína derivada de la leche."
+        },
+        {
+          "term": "caseinato",
+          "explanation_es": "Derivado directo de la proteína láctea caseína."
+        },
+        {
+          "term": "caseina",
+          "explanation_es": "Principal proteína alergénica de la leche."
+        },
+        {
+          "term": "lactosuero",
+          "explanation_es": "Suero de leche en polvo o líquido; contiene proteínas lácteas y lactosa."
+        },
+        {
+          "term": "suero de leche",
+          "explanation_es": "Subproducto lácteo con proteínas de leche y lactosa."
+        },
+        {
+          "term": "suero lacteo",
+          "explanation_es": "Derivado lácteo con lactosa y proteínas de suero."
+        },
+        {
+          "term": "lactoalbumina",
+          "explanation_es": "Proteína del suero de la leche."
+        },
+        {
+          "term": "lactoglobulina",
+          "explanation_es": "Proteína alergénica del suero lácteo."
+        },
+        {
+          "term": "grasa butirica",
+          "explanation_es": "Grasa derivada de la mantequilla/leche."
+        },
+        {
+          "term": "grasa lactea",
+          "explanation_es": "Grasa extraída de la leche."
+        },
+        {
+          "term": "solidos lacteos",
+          "explanation_es": "Componentes secos de la leche (proteínas y lactosa)."
+        },
+        {
+          "term": "ghee",
+          "explanation_es": "Mantequilla clarificada derivada de la leche."
+        },
+        {
+          "term": "nisina",
+          "explanation_es": "Conservante (E234) frecuentemente fermentado en medios lácteos."
+        }
+      ]
+    },
+    {
+      "code": "huevo",
+      "name_es": "Huevo y derivados",
+      "description_es": "Clara, yema, huevo en polvo y proteínas derivadas del huevo.",
+      "direct_terms": [
+        "huevo",
+        "huevos",
+        "clara de huevo",
+        "yema de huevo",
+        "huevo en polvo",
+        "huevo deshidratado",
+        "mayonesa",
+        "merengue"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "albumina",
+          "explanation_es": "Proteína principal de la clara de huevo."
+        },
+        {
+          "term": "ovoalbumina",
+          "explanation_es": "Proteína alergénica específica del huevo."
+        },
+        {
+          "term": "ovomucoide",
+          "explanation_es": "Proteína del huevo altamente resistente al calor."
+        },
+        {
+          "term": "ovotransferrina",
+          "explanation_es": "Proteína derivada de la clara de huevo."
+        },
+        {
+          "term": "lisozima",
+          "explanation_es": "Enzima conservante (E1105) extraída comúnmente de la clara de huevo."
+        },
+        {
+          "term": "e1105",
+          "explanation_es": "Código aditivo de la lisozima derivada de huevo."
+        },
+        {
+          "term": "lecitina de huevo",
+          "explanation_es": "Emulsionante extraído de la yema de huevo."
+        },
+        {
+          "term": "globulina de huevo",
+          "explanation_es": "Proteína presente en el huevo."
+        },
+        {
+          "term": "vitelina",
+          "explanation_es": "Proteína principal de la yema de huevo."
+        }
+      ]
+    },
+    {
+      "code": "mani",
+      "name_es": "Maní (cacahuate)",
+      "description_es": "Maní entero, pastas, harinas y aceites sin refinar derivados del maní.",
+      "direct_terms": [
+        "mani",
+        "maní",
+        "cacahuate",
+        "cacahuete",
+        "mantequilla de mani",
+        "pasta de mani",
+        "harina de mani",
+        "aceite de mani"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "arachis hypogaea",
+          "explanation_es": "Nombre científico del maní usado en fichas técnicas."
+        },
+        {
+          "term": "aceite de arachis",
+          "explanation_es": "Aceite derivado del maní."
+        },
+        {
+          "term": "proteina de mani",
+          "explanation_es": "Concentrado proteico derivado del maní."
+        },
+        {
+          "term": "praline de mani",
+          "explanation_es": "Preparación de repostería elaborada con maní caramelizado."
+        }
+      ]
+    },
+    {
+      "code": "frutos_secos",
+      "name_es": "Nueces y frutos secos",
+      "description_es": "Almendras, avellanas, nueces, castañas de cajú, pistachos, pecanas, macadamia y derivados.",
+      "direct_terms": [
+        "nueces",
+        "nuez",
+        "almendra",
+        "almendras",
+        "avellana",
+        "avellanas",
+        "castana de caju",
+        "castaña de cajú",
+        "anacardo",
+        "pistacho",
+        "pistachos",
+        "macadamia",
+        "pecana",
+        "nuez pecana",
+        "nuez de brasil",
+        "pinon",
+        "piñón",
+        "frutos secos",
+        "frutos de cascara"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "mazapan",
+          "explanation_es": "Pasta elaborada tradicionalmente con almendras."
+        },
+        {
+          "term": "praline",
+          "explanation_es": "Crema o crocante elaborado habitualmente con avellanas o almendras."
+        },
+        {
+          "term": "gianduja",
+          "explanation_es": "Pasta de chocolate mezclada con avellanas molidas."
+        },
+        {
+          "term": "frangipane",
+          "explanation_es": "Crema de pastelería a base de almendras."
+        },
+        {
+          "term": "aceite de almendra",
+          "explanation_es": "Aceite extraído de almendras."
+        },
+        {
+          "term": "aceite de nuez",
+          "explanation_es": "Aceite extraído de nueces."
+        }
+      ]
+    },
+    {
+      "code": "soya",
+      "name_es": "Soya (soja) y derivados",
+      "description_es": "Poroto de soya, salsas, proteínas texturizadas y emulsionantes de soya.",
+      "direct_terms": [
+        "soya",
+        "soja",
+        "harina de soya",
+        "salsa de soya",
+        "aceite de soya",
+        "tofu",
+        "tempeh",
+        "edamame",
+        "miso",
+        "leche de soya",
+        "bebida de soya"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "lecitina de soya",
+          "explanation_es": "Emulsionante muy frecuente derivado de la soya (E322)."
+        },
+        {
+          "term": "lecitina de soja",
+          "explanation_es": "Emulsionante derivado de la soya (E322)."
+        },
+        {
+          "term": "proteina vegetal texturizada",
+          "explanation_es": "Suele elaborarse principalmente con proteína de soya."
+        },
+        {
+          "term": "proteina aislada de soya",
+          "explanation_es": "Concentrado proteico directo de soya."
+        },
+        {
+          "term": "proteina vegetal hidrolizada",
+          "explanation_es": "Puede derivar de soya o trigo cuando no se declara otra fuente."
+        },
+        {
+          "term": "tamari",
+          "explanation_es": "Salsa fermentada elaborada a base de soya."
+        },
+        {
+          "term": "shoyu",
+          "explanation_es": "Salsa de soya fermentada tradicional."
+        },
+        {
+          "term": "okara",
+          "explanation_es": "Pulpa residual de la elaboración de bebida de soya."
+        }
+      ]
+    },
+    {
+      "code": "pescado",
+      "name_es": "Pescados y derivados",
+      "description_es": "Pescados de mar o río, aceites de pescado, salsas y gelatinas de pescado.",
+      "direct_terms": [
+        "pescado",
+        "atun",
+        "atún",
+        "salmon",
+        "salmón",
+        "jurel",
+        "merluza",
+        "sardina",
+        "anchoa",
+        "anchoas",
+        "bacalao",
+        "reineta",
+        "caballa",
+        "aceite de pescado"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "surimi",
+          "explanation_es": "Pasta elaborada con proteína de pescado blanco."
+        },
+        {
+          "term": "kanikama",
+          "explanation_es": "Imitación de jaiba elaborada principalmente con surimi de pescado."
+        },
+        {
+          "term": "salsa worcestershire",
+          "explanation_es": "Tradicionalmente contiene anchoas (pescado)."
+        },
+        {
+          "term": "salsa inglesa",
+          "explanation_es": "Suele incluir extracto de anchoas."
+        },
+        {
+          "term": "colageno marino",
+          "explanation_es": "Proteína extraída de piel o escamas de pescado."
+        },
+        {
+          "term": "ictiocola",
+          "explanation_es": "Gelatina clarificante derivada de pescado."
+        },
+        {
+          "term": "dashi",
+          "explanation_es": "Caldo japonés preparado habitualmente con bonito seco (pescado)."
+        },
+        {
+          "term": "garum",
+          "explanation_es": "Salsa fermentada de pescado."
+        }
+      ]
+    },
+    {
+      "code": "crustaceos",
+      "name_es": "Crustáceos y derivados",
+      "description_es": "Camarón, langostino, jaiba, centolla, langosta y extractos de crustáceos.",
+      "direct_terms": [
+        "crustaceos",
+        "crustáceos",
+        "camaron",
+        "camarón",
+        "camarones",
+        "langostino",
+        "langosta",
+        "jaiba",
+        "cangrejo",
+        "centolla",
+        "krill",
+        "mariscos"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "quitosano",
+          "explanation_es": "Polisacárido derivado de caparazones de crustáceos."
+        },
+        {
+          "term": "chitosan",
+          "explanation_es": "Derivado de quitina de crustáceos."
+        },
+        {
+          "term": "glucosamina",
+          "explanation_es": "Frecuentemente extraída de caparazones de crustáceos."
+        },
+        {
+          "term": "pasta de camaron",
+          "explanation_es": "Condimento fermentado a base de camarón."
+        },
+        {
+          "term": "aceite de krill",
+          "explanation_es": "Aceite extraído de krill (crustáceo marino)."
+        }
+      ]
+    },
+    {
+      "code": "moluscos",
+      "name_es": "Moluscos y derivados",
+      "description_es": "Choritos, almejas, machas, ostras, calamar, pulpo, loco y derivados.",
+      "direct_terms": [
+        "moluscos",
+        "chorito",
+        "choritos",
+        "mejillon",
+        "mejillón",
+        "almeja",
+        "almejas",
+        "macha",
+        "machas",
+        "ostra",
+        "ostras",
+        "calamar",
+        "pulpo",
+        "jibia",
+        "loco",
+        "ostion",
+        "ostión",
+        "caracol"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "salsa de ostras",
+          "explanation_es": "Salsa asiática elaborada con extracto de ostras (molusco)."
+        },
+        {
+          "term": "tinta de calamar",
+          "explanation_es": "Pigmento natural extraído del calamar."
+        },
+        {
+          "term": "extracto de mejillon",
+          "explanation_es": "Concentrado derivado de moluscos bivalvos."
+        }
+      ]
+    },
+    {
+      "code": "sulfitos",
+      "name_es": "Sulfitos (>10 mg/kg)",
+      "description_es": "Dióxido de azufre y sulfitos usados como conservantes o antioxidantes.",
+      "direct_terms": [
+        "sulfitos",
+        "sulfito",
+        "dioxido de azufre",
+        "dióxido de azufre",
+        "anhidrido sulfuroso",
+        "anhídrido sulfuroso"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "metabisulfito de sodio",
+          "explanation_es": "Conservante del grupo de los sulfitos (E223)."
+        },
+        {
+          "term": "metabisulfito de potasio",
+          "explanation_es": "Conservante del grupo de los sulfitos (E224)."
+        },
+        {
+          "term": "bisulfito de sodio",
+          "explanation_es": "Aditivo conservante a base de sulfitos (E222)."
+        },
+        {
+          "term": "sulfito de sodio",
+          "explanation_es": "Conservante sulfítico (E221)."
+        },
+        {
+          "term": "e220",
+          "explanation_es": "Código de aditivo correspondiente a dióxido de azufre (sulfito)."
+        },
+        {
+          "term": "e221",
+          "explanation_es": "Código de aditivo correspondiente a sulfito de sodio."
+        },
+        {
+          "term": "e222",
+          "explanation_es": "Código de aditivo correspondiente a bisulfito de sodio."
+        },
+        {
+          "term": "e223",
+          "explanation_es": "Código de aditivo correspondiente a metabisulfito de sodio."
+        },
+        {
+          "term": "e224",
+          "explanation_es": "Código de aditivo correspondiente a metabisulfito de potasio."
+        },
+        {
+          "term": "e226",
+          "explanation_es": "Código de aditivo correspondiente a sulfito de calcio."
+        },
+        {
+          "term": "e227",
+          "explanation_es": "Código de aditivo correspondiente a bisulfito de calcio."
+        },
+        {
+          "term": "e228",
+          "explanation_es": "Código de aditivo correspondiente a bisulfito de potasio."
+        },
+        {
+          "term": "sin 220",
+          "explanation_es": "Sistema Internacional de Numeración para dióxido de azufre (sulfito)."
+        },
+        {
+          "term": "sin 223",
+          "explanation_es": "Sistema Internacional de Numeración para metabisulfito de sodio."
+        }
+      ]
+    },
+    {
+      "code": "sesamo",
+      "name_es": "Sésamo (ajonjolí)",
+      "description_es": "Semillas, pastas y aceites de sésamo.",
+      "direct_terms": [
+        "sesamo",
+        "sésamo",
+        "ajonjoli",
+        "ajonjolí",
+        "semillas de sesamo",
+        "aceite de sesamo"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "tahini",
+          "explanation_es": "Pasta elaborada con semillas de sésamo molidas."
+        },
+        {
+          "term": "tahina",
+          "explanation_es": "Pasta de sésamo usada en hummus y aderezos."
+        },
+        {
+          "term": "halva",
+          "explanation_es": "Dulce elaborado tradicionalmente con pasta de sésamo."
+        },
+        {
+          "term": "gomasio",
+          "explanation_es": "Condimento de sal y semillas de sésamo tostado."
+        }
+      ]
+    },
+    {
+      "code": "mostaza",
+      "name_es": "Mostaza y derivados",
+      "description_es": "Semillas, harina, condimentos y salsas de mostaza.",
+      "direct_terms": [
+        "mostaza",
+        "semilla de mostaza",
+        "semillas de mostaza",
+        "harina de mostaza",
+        "salsa de mostaza"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "sinapis alba",
+          "explanation_es": "Nombre botánico de la mostaza blanca."
+        },
+        {
+          "term": "brassica juncea",
+          "explanation_es": "Nombre botánico de la mostaza parda."
+        },
+        {
+          "term": "aceite de mostaza",
+          "explanation_es": "Aceite esencial o vegetal extraído de semillas de mostaza."
+        }
+      ]
+    },
+    {
+      "code": "apio",
+      "name_es": "Apio y derivados",
+      "description_es": "Tallo, raíz, semillas, sal y extractos de apio en caldos y aderezos.",
+      "direct_terms": [
+        "apio",
+        "semilla de apio",
+        "sal de apio",
+        "extracto de apio",
+        "apio en polvo"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "apium graveolens",
+          "explanation_es": "Nombre científico del apio."
+        },
+        {
+          "term": "oleorresina de apio",
+          "explanation_es": "Extracto concentrado de sabor derivado del apio."
+        },
+        {
+          "term": "celeriac",
+          "explanation_es": "Variedad de raíz de apio (apio nabo)."
+        }
+      ]
+    },
+    {
+      "code": "lupino",
+      "name_es": "Lupino (altramuz)",
+      "description_es": "Harina y proteínas de lupino usadas en panificación y productos sin gluten.",
+      "direct_terms": [
+        "lupino",
+        "lupinos",
+        "altramuz",
+        "altramuces",
+        "harina de lupino",
+        "proteina de lupino"
+      ],
+      "hidden_derivatives": [
+        {
+          "term": "lupinus",
+          "explanation_es": "Género botánico del lupino (altramuz)."
+        },
+        {
+          "term": "fibra de lupino",
+          "explanation_es": "Fibra dietética obtenida del grano de lupino."
+        }
+      ]
+    }
+  ]
+}

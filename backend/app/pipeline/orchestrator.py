@@ -26,13 +26,15 @@ def compute_traffic_light_verdict(
     findings: list[AllergenFinding],
     user_allergen_codes: set[str],
     strict_traces: bool = False,
+    user_severities: dict[str, str] | None = None,
 ) -> tuple[str, str]:
     """
     Cálculo determinista y auditable del semáforo de seguridad:
-    - NO_APTO: existe al menos un ingrediente directo o derivado oculto del perfil del usuario
-      (o una traza si el usuario activó `strict_traces=True`).
-    - PRECAUCION_TRAZAS: no hay directos/derivados del perfil, pero sí trazas que coinciden con el perfil.
-    - APTO: no se detectaron alérgenos ni trazas del perfil configurado.
+    - NO_APTO (rojo): ingrediente directo/oculto marcado como 'alergia' en el perfil
+      (o traza de 'alergia' si strict_traces=True).
+    - PRECAUCION_TRAZAS (amarillo): ingrediente directo/oculto marcado solo como 'intolerancia',
+      o advertencia de trazas sin strict_traces de alergia.
+    - APTO (verde): sin hallazgos del perfil configurado.
     """
     if not user_allergen_codes:
         if findings:
@@ -48,26 +50,46 @@ def compute_traffic_light_verdict(
             "No se detectaron los 14 alérgenos obligatorios MINSAL en la etiqueta (configura tu perfil para alertas personalizadas).",
         )
 
+    sev_map = user_severities or {}
+
+    def _severity(code: str) -> str:
+        return (sev_map.get(code) or "alergia").strip().lower()
+
     matched_direct_or_hidden = [
         f for f in findings if f.matches_user_profile and f.category in ("directo", "derivado_oculto")
     ]
+    matched_allergy_direct = [f for f in matched_direct_or_hidden if _severity(f.allergen_code) == "alergia"]
+    matched_intolerance_direct = [f for f in matched_direct_or_hidden if _severity(f.allergen_code) == "intolerancia"]
     matched_traces = [
         f for f in findings if f.matches_user_profile and f.category == "traza"
     ]
 
-    if matched_direct_or_hidden:
+    if matched_allergy_direct:
         highlights = [
             f"{f.matched_term} ({'derivado oculto de ' if f.category == 'derivado_oculto' else ''}{f.allergen_name_es})"
-            for f in matched_direct_or_hidden[:3]
+            for f in matched_allergy_direct[:3]
         ]
         return (
             "NO_APTO",
             "NO APTO para tu perfil: se detectó " + ", ".join(highlights) + ".",
         )
 
+    if matched_intolerance_direct:
+        highlights = [
+            f"{f.matched_term} ({'derivado oculto de ' if f.category == 'derivado_oculto' else ''}{f.allergen_name_es})"
+            for f in matched_intolerance_direct[:3]
+        ]
+        return (
+            "PRECAUCION_TRAZAS",
+            "PRECAUCIÓN POR INTOLERANCIA: se detectó "
+            + ", ".join(highlights)
+            + " (configurado como intolerancia en tu perfil).",
+        )
+
     if matched_traces:
         trace_names = sorted({f.allergen_name_es for f in matched_traces})
-        if strict_traces:
+        has_allergy_trace = any(_severity(f.allergen_code) == "alergia" for f in matched_traces)
+        if strict_traces and has_allergy_trace:
             return (
                 "NO_APTO",
                 "NO APTO (modo estricto en trazas): la etiqueta advierte posible contaminación cruzada de "
@@ -93,6 +115,7 @@ def run_allerscan_pipeline(
     strict_traces: bool = False,
     filename_hint: str = "",
     settings: Settings | None = None,
+    user_severities: dict[str, str] | None = None,
 ) -> PipelineOutput:
     """
     Pipeline controlado end-to-end:
@@ -170,6 +193,7 @@ def run_allerscan_pipeline(
         findings=findings,
         user_allergen_codes=user_allergen_codes,
         strict_traces=strict_traces,
+        user_severities=user_severities,
     )
 
     latency_ms = int((time.perf_counter() - t0) * 1000)

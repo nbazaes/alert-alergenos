@@ -70,6 +70,7 @@ async def analyze_label(
 
     restrictions = db.query(UserRestriction).filter(UserRestriction.user_id == current_user.id).all()
     user_allergens = {r.allergen_code for r in restrictions}
+    user_severities = {r.allergen_code: r.severity for r in restrictions}
 
     try:
         output = run_allerscan_pipeline(
@@ -77,6 +78,7 @@ async def analyze_label(
             user_allergen_codes=user_allergens,
             strict_traces=current_user.strict_traces,
             filename_hint=f"{product_label or ''} {image.filename or ''}",
+            user_severities=user_severities,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))

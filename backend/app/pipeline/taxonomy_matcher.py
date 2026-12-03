@@ -73,10 +73,11 @@ def analyze_text_with_taxonomy(
     trace_phrases = [normalize_text(p) for p in taxonomy.get("trace_phrases", [])]
     negation_phrases = [normalize_text(p) for p in taxonomy.get("negation_phrases", [])]
 
-    # Dividir por saltos de línea, punto o punto y coma para aislar declaraciones de trazas/negaciones
-    clauses = [c.strip() for c in re.split(r"[\n\r\.;]+", raw_text) if c.strip()]
-    if not clauses and raw_text.strip():
-        clauses = [raw_text.strip()]
+    # Unir saltos de línea simples (\n) en espacios para no cortar frases de trazas envueltas en varias líneas
+    unfolded_text = re.sub(r"(?<!\n)\r?\n(?!\n)", " ", raw_text)
+    clauses = [c.strip() for c in re.split(r"(?:\r?\n){2,}|[.;]+", unfolded_text) if c.strip()]
+    if not clauses and unfolded_text.strip():
+        clauses = [unfolded_text.strip()]
 
     findings: list[AllergenFinding] = []
     negations: list[NegationDetected] = []
@@ -91,29 +92,30 @@ def analyze_text_with_taxonomy(
             code = allergen["code"]
             name_es = allergen["name_es"]
 
-            # 1) Verificar si la cláusula niega explícitamente este alérgeno (ej. "libre de gluten")
+            # 1) Verificar si la cláusula niega explícitamente este alérgeno (solo si NO es cláusula de trazas)
             negated_here = False
-            for neg in negation_phrases:
-                for term in allergen["direct_terms"]:
-                    term_norm = normalize_text(term)
-                    neg_regex = re.compile(
-                        rf"{re.escape(neg)}\s*(?:de\s+)?{re.escape(term_norm)}(?![a-z0-9])"
-                    )
-                    m_neg = neg_regex.search(norm_clause)
-                    if m_neg:
-                        negated_here = True
-                        key = (code, m_neg.group(0))
-                        if key not in seen_negations:
-                            seen_negations.add(key)
-                            negations.append(
-                                NegationDetected(
-                                    allergen_code=code,
-                                    matched_phrase=clause[:100].strip(),
+            if not is_trace_clause:
+                for neg in negation_phrases:
+                    for term in allergen["direct_terms"]:
+                        term_norm = normalize_text(term)
+                        neg_regex = re.compile(
+                            rf"{re.escape(neg)}\s*(?:de\s+)?{re.escape(term_norm)}(?![a-z0-9])"
+                        )
+                        m_neg = neg_regex.search(norm_clause)
+                        if m_neg:
+                            negated_here = True
+                            key = (code, m_neg.group(0))
+                            if key not in seen_negations:
+                                seen_negations.add(key)
+                                negations.append(
+                                    NegationDetected(
+                                        allergen_code=code,
+                                        matched_phrase=clause[:100].strip(),
+                                    )
                                 )
-                            )
+                            break
+                    if negated_here:
                         break
-                if negated_here:
-                    break
 
             if negated_here:
                 continue

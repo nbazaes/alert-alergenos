@@ -87,3 +87,25 @@ def test_demo_pipeline_passes_sharp_image():
     assert out.verdict == "NO_APTO"
     assert out.guardrail.passed is True
     assert out.metadata.latency_ms < 10000
+
+
+def test_intolerance_returns_caution_and_supply_chain_trace_is_not_direct():
+    text = (
+        "Ingredientes: agua, avena, sal.\n"
+        "No contiene ingredientes lácteos, pero puede compartir cadena de suministro\ncon lácteos."
+    )
+    findings, _ = analyze_text_with_taxonomy(text, user_allergen_codes={"leche"})
+    assert any(f.allergen_code == "leche" and f.category == "traza" for f in findings)
+    assert not any(f.allergen_code == "leche" and f.category == "directo" for f in findings)
+
+    v_trace, _ = compute_traffic_light_verdict(
+        findings, {"leche"}, strict_traces=False, user_severities={"leche": "alergia"}
+    )
+    assert v_trace == "PRECAUCION_TRAZAS"
+
+    direct_milk, _ = analyze_text_with_taxonomy("Ingredientes: leche descremada.", user_allergen_codes={"leche"})
+    v_intol, summary = compute_traffic_light_verdict(
+        direct_milk, {"leche"}, strict_traces=False, user_severities={"leche": "intolerancia"}
+    )
+    assert v_intol == "PRECAUCION_TRAZAS"
+    assert "INTOLERANCIA" in summary

@@ -42,6 +42,10 @@ const VERDICT_STYLES = {
 export default function TrafficLightCard({ scan, onReportError }) {
   if (!scan) return null;
   const style = VERDICT_STYLES[scan.verdict] || VERDICT_STYLES.BLOQUEADO;
+  const badgeTitle =
+    scan.verdict === 'PRECAUCION_TRAZAS' && (scan.summary_es || '').toUpperCase().includes('INTOLERANCIA')
+      ? 'Precaución por intolerancia'
+      : style.title;
   const Icon = style.icon;
   const latencySec = ((scan.metadata?.latency_ms || 0) / 1000).toFixed(2);
   const confidencePct = Math.round((scan.guardrail?.ocr_confidence || 0) * 100);
@@ -59,7 +63,7 @@ export default function TrafficLightCard({ scan, onReportError }) {
               role="status"
               className={`inline-block rounded-pill px-3 py-1 text-xs font-medium ${style.badge}`}
             >
-              {style.title}
+              {badgeTitle}
             </span>
             {scan.product_label && (
               <h3 className="mt-2 font-display text-xl font-normal text-ink">
